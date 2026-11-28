@@ -440,8 +440,9 @@
     battleState.busy = true;
     renderMoveButtons();
     const { enemy } = battleState;
-    const rate = 0.45 + (1 - enemy.hp / enemy.stats.maxHp) * 0.5;
-    document.getElementById('ltLog').textContent = '🎯 Đang ném Cầu Bắt Thú...';
+    const hpRatio = Math.max(0, Math.min(1, enemy.hp / enemy.stats.maxHp));
+    const rate = Math.min(0.95, 0.25 + (1 - hpRatio) * 0.65);
+    document.getElementById('ltLog').textContent = `🎯 Đang ném Linh Cầu (Tỉ lệ: ${Math.round(rate * 100)}%)...`;
 
     setTimeout(() => {
       if (!battleState) return;

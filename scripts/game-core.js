@@ -124,7 +124,8 @@
       tileset: "assets/Tileset/custom_tileset_v1.png?v=20261123_1",
       home_props_hd: "assets/Tileset/home_props_hd.png?v=20261123_5",
       forest_props_hd: "assets/Tileset/forest_props_hd.png?v=20261123_3",
-      lake_props_hd: "assets/Tileset/lake_props_hd.png?v=20261125_2"
+      lake_props_hd: "assets/Tileset/lake_props_hd.png?v=20261125_2",
+      tall_grass: "assets/Tileset/tall_grass_sheet.png?v=20261128_5"
     };
 
     const iconImageCache = new Map();
@@ -12562,9 +12563,9 @@
     // -------------------------------------------------------------
     const TG_GRID_SIZE = 64;
     const TG_IDLE_FRAME = 8;
-    const TG_LAYERS = 3; // 0: lớp sau (râm sâu), 1: lớp giữa (thân tán), 2: lớp trước (đón nắng)
-    const TG_LAYER_ALPHAS = [0.72, 0.88, 1.0];
-    const TG_LAYER_DY_OFFSETS = [-1, -0.5, 0];
+    const TG_LAYERS = 3; // 0: lớp sau (ngọn cỏ phía sau), 1: lớp giữa (thân cỏ), 2: lớp trước (gốc cỏ che chân)
+    const TG_LAYER_ALPHAS = [1.0, 1.0, 1.0];
+    const TG_LAYER_DY_OFFSETS = [0, 0, 0];
     const TG_LAYER_SORT_OFFSETS = [0.5, 8.5, 17.5];
     const tallGrassGridByMap = {
       home: new Array(TG_GRID_SIZE * TG_GRID_SIZE).fill(null),
@@ -12596,6 +12597,59 @@
       cv.height = numVariants * TG_LAYERS * TG_CELL; // Mỗi variant gồm 3 hàng: back (0), mid (1), front (2)
       const actx = cv.getContext("2d");
       actx.imageSmoothingEnabled = false;
+
+      // Ưu tiên dùng sprite sheet cỏ vẽ tay sắc nét (tall_grass_sheet.png, 4 frame: 0=idle, 1=trái, 2=phải, 3=tách lá)
+      const tgSheet = images.tall_grass;
+      if (tgSheet && tgSheet.complete && tgSheet.naturalWidth >= 256) {
+        actx.imageSmoothingEnabled = true;
+        actx.imageSmoothingQuality = "high";
+        const drawSheetSlice = (dx, dy, sheetFrame, layerIdx, variant, swayShift, partAmt = 0) => {
+          actx.save();
+          // Cắt 64x64 thành 3 dải KHÔNG CHỒNG CHÉO (0..24, 24..42, 42..64) để ghép lại sắc nét đúng nguyên tác
+          let sy = 0, sh = 24, destY = dy + 2, destH = 7.5;
+          if (layerIdx === 0) {
+            sy = 0; sh = 24; destY = dy + 2; destH = 7.5;
+          } else if (layerIdx === 1) {
+            sy = 24; sh = 18; destY = dy + 9.5; destH = 5.6;
+          } else {
+            sy = 42; sh = 22; destY = dy + 15.1; destH = 6.9;
+          }
+          const drawW = 20;
+          const cx = dx + TG_CELL / 2 + swayShift;
+          actx.translate(cx, destY);
+          const flipX = variant === 1 ? -1 : 1;
+          const scaleX = flipX * (1 + partAmt * 0.08);
+          const scaleY = 1 - partAmt * 0.06;
+          actx.scale(scaleX, scaleY);
+          actx.drawImage(tgSheet, sheetFrame * 64, sy, 64, sh, -drawW / 2, 0, drawW, destH);
+          actx.restore();
+        };
+
+        for (let v = 0; v < numVariants; v++) {
+          const yBack = (v * TG_LAYERS) * TG_CELL;
+          const yMid = (v * TG_LAYERS + 1) * TG_CELL;
+          const yFront = (v * TG_LAYERS + 2) * TG_CELL;
+
+          for (let f = 0; f < TG_SWAY_COUNT; f++) {
+            const swayNorm = (f - 8) / 8;
+            const sf = swayNorm < -0.18 ? 1 : (swayNorm > 0.18 ? 2 : 0);
+            // Ngọn cỏ (lớp 0) nghiêng nhiều hơn gốc cỏ (lớp 2)
+            drawSheetSlice(f * TG_CELL, yBack, sf, 0, v, swayNorm * 2.2, 0);
+            drawSheetSlice(f * TG_CELL, yMid, sf, 1, v, swayNorm * 1.4, 0);
+            drawSheetSlice(f * TG_CELL, yFront, sf, 2, v, swayNorm * 0.45, 0);
+          }
+          for (let p = 0; p < TG_PART_COUNT; p++) {
+            const fx = (TG_SWAY_COUNT + p) * TG_CELL;
+            const partAmt = p / Math.max(1, TG_PART_COUNT - 1);
+            const sf = p === 0 ? 0 : 3;
+            drawSheetSlice(fx, yBack, sf, 0, v, 0, partAmt);
+            drawSheetSlice(fx, yMid, sf, 1, v, 0, partAmt);
+            drawSheetSlice(fx, yFront, sf, 2, v, 0, partAmt);
+          }
+        }
+        tallGrassAtlasCanvas = cv;
+        return cv;
+      }
 
       // 3 bảng màu phân tách chiều sâu 3D: lớp sau xanh lạnh râm sâu, lớp giữa trung tính, lớp trước rực sáng đón nắng
       const LAYER_PALETTES = [
@@ -13159,7 +13213,7 @@
       const r1 = Math.min(TG_GRID_SIZE - 1, Math.floor(fy1 / TILE_SIZE));
 
       const isWalking = player.action === "walk";
-      const dirSign = player.direction === "left" ? -1 : 1;
+      const playerCenterX = player.x + player.width * 0.5;
       let triggeredContinuousBurst = false;
 
       for (let r = r0; r <= r1; r++) {
@@ -13169,18 +13223,27 @@
           if (!pTile) continue;
           currPlayerGrassTiles.add(pTile);
 
+          // Khi đi ngang nghiêng theo hướng di chuyển; khi đi dọc tách cỏ ra hai bên so với tâm nhân vật
+          const tileCenterX = c * TILE_SIZE + TILE_SIZE * 0.5;
+          const tileDir = player.direction === "left"
+            ? -1
+            : (player.direction === "right" ? 1 : (tileCenterX >= playerCenterX ? 1 : -1));
+
           if (!prevPlayerGrassTiles.has(pTile)) {
             // Người chơi vừa va chạm / bước vào ô cỏ này -> kích hoạt hiệu ứng xào xạc 3 lớp ngay lập tức
-            disturbGrassTile(pTile, dirSign, 1.0, true);
-            disturbNeighborGrass(grid, c, r, dirSign);
+            disturbGrassTile(pTile, tileDir, 1.0, true);
+            disturbNeighborGrass(grid, c, r, tileDir);
             spawnTallGrassLeaves(c * TILE_SIZE + 8, r * TILE_SIZE + 8, 3);
             playerGrassBurstCooldown = 0.20;
           } else if (isWalking) {
-            // Đang đi xuyên qua bụi cỏ -> giữ lá tách hai bên và xào xạc theo nhịp bước
-            pTile.part = Math.max(pTile.part, 0.78);
+            // Đang đi xuyên qua bụi cỏ -> giữ lá tách nhẹ và rung lắc theo từng nhịp bước
+            pTile.part = Math.max(pTile.part, 0.42);
             activateGrassTile(pTile);
             if (!triggeredContinuousBurst && playerGrassBurstCooldown <= 0) {
-              disturbGrassTile(pTile, dirSign, 0.55, true);
+              const stepDir = (player.direction === "up" || player.direction === "down")
+                ? ((player.frameX % 2 === 0 ? 1 : -1) * tileDir)
+                : tileDir;
+              disturbGrassTile(pTile, stepDir, 0.65, false);
               spawnTallGrassLeaves(c * TILE_SIZE + 8, r * TILE_SIZE + 8, 1);
               triggeredContinuousBurst = true;
             }
@@ -14055,6 +14118,15 @@
         icon: "🌱",
         maxStack: 64,
         desc: "Đặt xuống đất để trồng cây. Lớn qua 2 giai đoạn thành Cây Gỗ."
+      };
+      ITEMS_DATABASE.linh_cau = {
+        id: "linh_cau",
+        name: "Linh Cầu",
+        category: "consumable",
+        icon: "🔴",
+        maxStack: 64,
+        price: 25,
+        desc: "Dùng để bắt Linh Thú hoang dã trong trận đấu. Máu càng thấp tỉ lệ bắt càng cao."
       };
     }
 
@@ -16749,7 +16821,9 @@
               let frame1 = TG_IDLE_FRAME;
               let frame2 = TG_IDLE_FRAME;
               if (gt.active) {
-                if (gt.part > 0.14) {
+                const maxDisp = Math.max(Math.abs(gt.disp0), Math.abs(gt.disp1), Math.abs(gt.disp2));
+                if (gt.part > 0.25 && maxDisp < 0.30) {
+                  // Khi mới bước vào hoặc đứng yên trong bụi cỏ -> tách lá sang hai bên quanh chân
                   const p0 = Math.min(TG_PART_COUNT - 1, Math.max(0, Math.round(gt.part * 0.80 * (TG_PART_COUNT - 1))));
                   const p1 = Math.min(TG_PART_COUNT - 1, Math.max(0, Math.round(gt.part * 0.92 * (TG_PART_COUNT - 1))));
                   const p2 = Math.min(TG_PART_COUNT - 1, Math.max(0, Math.round(gt.part * (TG_PART_COUNT - 1))));
