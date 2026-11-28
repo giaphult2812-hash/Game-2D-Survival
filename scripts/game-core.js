@@ -4877,6 +4877,19 @@
       { id: "spell_timestop", price: 220, qty: 1 }
     ];
 
+    if (typeof ITEMS_DATABASE !== "undefined" && !ITEMS_DATABASE.linh_cau) {
+      ITEMS_DATABASE.linh_cau = {
+        id: "linh_cau",
+        name: "Linh Cầu",
+        category: "consumable",
+        icon: "assets/items/linh_cau.svg",
+        maxStack: 64,
+        price: 25,
+        value: 10,
+        desc: "Dùng để bắt Linh Thú hoang dã trong trận đấu. Máu càng thấp tỉ lệ bắt càng cao."
+      };
+    }
+
     let marketListings = [
       { id: "mk_1", seller: "Thợ Săn An", itemId: "leather_hide", qty: 4, price: 14, isPlayer: false },
       { id: "mk_2", seller: "Ngư Dân Bình", itemId: "golden_fish", qty: 1, price: 40, isPlayer: false },
