@@ -4877,19 +4877,6 @@
       { id: "spell_timestop", price: 220, qty: 1 }
     ];
 
-    if (typeof ITEMS_DATABASE !== "undefined" && !ITEMS_DATABASE.linh_cau) {
-      ITEMS_DATABASE.linh_cau = {
-        id: "linh_cau",
-        name: "Linh Cầu",
-        category: "consumable",
-        icon: "assets/items/linh_cau.svg",
-        maxStack: 64,
-        price: 25,
-        value: 10,
-        desc: "Dùng để bắt Linh Thú hoang dã trong trận đấu. Máu càng thấp tỉ lệ bắt càng cao."
-      };
-    }
-
     let marketListings = [
       { id: "mk_1", seller: "Thợ Săn An", itemId: "leather_hide", qty: 4, price: 14, isPlayer: false },
       { id: "mk_2", seller: "Ngư Dân Bình", itemId: "golden_fish", qty: 1, price: 40, isPlayer: false },
@@ -6976,6 +6963,18 @@
     playerInventory[25] = { id: 'coal', name: 'Than Đá', quantity: 16 };
     playerInventory[26] = { id: 'boar_unripe', name: 'Thịt Heo Sống', quantity: 4 };
     playerInventory[27] = { id: 'chicken_unripe', name: 'Thịt Gà Sống', quantity: 4 };
+    if (typeof ITEMS_DATABASE !== "undefined" && !ITEMS_DATABASE.linh_cau) {
+      ITEMS_DATABASE.linh_cau = {
+        id: "linh_cau",
+        name: "Linh Cầu",
+        category: "consumable",
+        icon: "assets/items/linh_cau.svg",
+        maxStack: 64,
+        price: 25,
+        value: 10,
+        desc: "Dùng để bắt Linh Thú hoang dã trong trận đấu. Máu càng thấp tỉ lệ bắt càng cao."
+      };
+    }
     playerInventory[28] = { id: 'linh_cau', name: 'Linh Cầu', quantity: 64 };
     playerInventory[29] = { id: 'wood_log', name: 'Khúc Gỗ', quantity: 32 };
     playerInventory[30] = { id: 'plant_fiber', name: 'Sợi Dây Gai', quantity: 16 };
