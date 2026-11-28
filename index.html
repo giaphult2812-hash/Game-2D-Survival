@@ -790,8 +790,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="scripts/firebase-config.js"></script>
+  <script type="module">
+    import { LINH_THU_REGISTRY } from '/linh-thu/js/registry.js?v=9';
+    import { MOVES_DB, CATEGORY_LABELS } from '/linh-thu/js/shared-moves.js?v=9';
+    import { LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES } from '/linh-thu/js/linh-thu-rig-engine.js?v=9';
+    window.LinhThuData = { LINH_THU_REGISTRY, MOVES_DB, CATEGORY_LABELS, LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES };
+    window.dispatchEvent(new Event('linh-thu-data-ready'));
+  </script>
   <script src="scripts/game-core.js?v=20261128_2"></script>
-  <script src="scripts/linh-thu-system.js?v=10"></script>
+  <script src="scripts/linh-thu-system.js?v=13"></script>
   <script src="scripts/mobile-controls.js"></script>
 
 </body>
