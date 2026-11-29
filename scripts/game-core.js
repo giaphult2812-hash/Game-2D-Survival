@@ -6968,11 +6968,11 @@
         id: "linh_cau",
         name: "Linh Cầu",
         category: "consumable",
-        icon: "assets/items/linh_cau.svg",
+        icon: "assets/items/linh_cau.png?v=20261129_1",
         maxStack: 64,
         price: 25,
         value: 10,
-        desc: "Dùng để bắt Linh Thú hoang dã trong trận đấu. Máu càng thấp tỉ lệ bắt càng cao."
+        desc: "Ngọc Ấn Linh Cầu dùng để thu phục Linh Thú hoang dã. Máu càng thấp tỉ lệ bắt càng cao."
       };
     }
     playerInventory[28] = { id: 'linh_cau', name: 'Linh Cầu', quantity: 64 };
@@ -18303,7 +18303,11 @@
     let lastMinimapRenderAt = 0;
     let lastMinimapMapId = "";
 
+    let lastMinimapRenderMs = 0;
     function renderMinimap() {
+      const _mmNowMs = performance.now();
+      if (_mmNowMs - lastMinimapRenderMs < 100) return;
+      lastMinimapRenderMs = _mmNowMs;
       if (!isMinimapEnabled || !minimapCanvas || !minimapCtx) return;
 
       const nowMs = performance.now();
