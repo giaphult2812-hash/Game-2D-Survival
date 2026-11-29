@@ -5,8 +5,8 @@
  * 2. 2.5D Battle & Capture Arena (ATK / SP.ATK / STATUS, Evolution Lv.16/32, Max Lv.50)
  * 3. Built-in Linh Thú Dex & 20-Frame Soft-Mesh Preview Studio inside http://localhost:3000/
  */
+var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [], lake: [] });
 (function () {
-  const wildSpawns = { home: [], forest: [], lake: [] };
   const getRegistry = () => (window.LinhThuData ? window.LinhThuData.LINH_THU_REGISTRY : []);
   const getMovesDb = () => (window.LinhThuData ? window.LinhThuData.MOVES_DB : {});
   const getCatLabels = () => (window.LinhThuData ? window.LinhThuData.CATEGORY_LABELS : {});
