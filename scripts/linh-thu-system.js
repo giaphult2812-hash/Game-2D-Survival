@@ -6,6 +6,7 @@
  * 3. Built-in Linh Thú Dex & 20-Frame Soft-Mesh Preview Studio inside http://localhost:3000/
  */
 (function () {
+  const wildSpawns = { home: [], forest: [], lake: [] };
   const getRegistry = () => (window.LinhThuData ? window.LinhThuData.LINH_THU_REGISTRY : []);
   const getMovesDb = () => (window.LinhThuData ? window.LinhThuData.MOVES_DB : {});
   const getCatLabels = () => (window.LinhThuData ? window.LinhThuData.CATEGORY_LABELS : {});
@@ -134,30 +135,66 @@
     }
   }
 
-  const wildSpawns = {
+  // Pokémon-style Tall Grass Encounter Zones (replaces roaming overworld monsters!)
+  const GRASS_PATCHES = {
     home: [
-      { id: 'w_home_1', speciesId: '001_hat_lua', level: 4, isShiny: false, x: 282, y: 268, vx: 8, vy: 4, facing: -1, timer: 2.5 },
-      { id: 'w_home_2', speciesId: '004_kien_lua', level: 5, isShiny: false, x: 266, y: 254, vx: -7, vy: 4, facing: 1, timer: 2.8 },
-      { id: 'w_home_3', speciesId: '007_nghe', level: 5, isShiny: false, x: 224, y: 274, vx: 6, vy: -5, facing: -1, timer: 3.0 },
-      { id: 'w_home_4', speciesId: '010_chuon_chuon_kim', level: 8, isShiny: true, x: 245, y: 235, vx: 9, vy: 4, facing: -1, timer: 2.6 }
+      { x: 276, y: 248, w: 48, h: 40, biome: 'home' },
+      { x: 184, y: 256, w: 44, h: 36, biome: 'home' }
     ],
     forest: [
-      { id: 'w_for_1', speciesId: '001_hat_lua', level: 6, isShiny: false, x: 220, y: 210, vx: 8, vy: -5, facing: -1, timer: 2.5 },
-      { id: 'w_for_2', speciesId: '004_kien_lua', level: 9, isShiny: true, x: 320, y: 295, vx: -8, vy: 6, facing: 1, timer: 2.8 },
-      { id: 'w_for_3', speciesId: '002_bong_lua', level: 17, isShiny: false, x: 290, y: 150, vx: 9, vy: 5, facing: -1, timer: 2.5 },
-      { id: 'w_for_4', speciesId: '005_kien_canh', level: 18, isShiny: false, x: 175, y: 270, vx: 7, vy: -6, facing: -1, timer: 2.6 },
-      { id: 'w_for_5', speciesId: '006_kien_ba_khoang', level: 32, isShiny: false, x: 400, y: 245, vx: -7, vy: -5, facing: 1, timer: 3.0 },
-      { id: 'w_for_6', speciesId: '010_chuon_chuon_kim', level: 12, isShiny: false, x: 255, y: 185, vx: 10, vy: 5, facing: -1, timer: 2.4 }
+      { x: 196, y: 192, w: 56, h: 48, biome: 'forest' },
+      { x: 296, y: 276, w: 56, h: 48, biome: 'forest' },
+      { x: 268, y: 136, w: 48, h: 40, biome: 'forest' },
+      { x: 156, y: 256, w: 48, h: 44, biome: 'forest' }
     ],
     lake: [
-      { id: 'w_lake_1', speciesId: '007_nghe', level: 7, isShiny: false, x: 210, y: 220, vx: 7, vy: 5, facing: -1, timer: 2.8 },
-      { id: 'w_lake_2', speciesId: '008_suu_nhi', level: 18, isShiny: true, x: 310, y: 260, vx: -7, vy: -5, facing: 1, timer: 2.6 },
-      { id: 'w_lake_3', speciesId: '009_trau_nuoc', level: 32, isShiny: false, x: 260, y: 175, vx: 6, vy: 4, facing: -1, timer: 3.0 },
-      { id: 'w_lake_4', speciesId: '010_chuon_chuon_kim', level: 14, isShiny: false, x: 185, y: 165, vx: 9, vy: -4, facing: -1, timer: 2.5 }
+      { x: 192, y: 204, w: 52, h: 44, biome: 'lake' },
+      { x: 288, y: 244, w: 52, h: 44, biome: 'lake' },
+      { x: 236, y: 160, w: 48, h: 40, biome: 'lake' }
     ]
   };
 
-  let nearestWild = null;
+  const ENCOUNTER_TABLES = {
+    home: [
+      { speciesId: '001_hat_lua', minLv: 3, maxLv: 5, weight: 35 },
+      { speciesId: '004_kien_lua', minLv: 4, maxLv: 6, weight: 30 },
+      { speciesId: '007_nghe', minLv: 4, maxLv: 6, weight: 25 },
+      { speciesId: '010_chuon_chuon_kim', minLv: 6, maxLv: 8, weight: 10 }
+    ],
+    forest: [
+      { speciesId: '001_hat_lua', minLv: 5, maxLv: 9, weight: 25 },
+      { speciesId: '004_kien_lua', minLv: 6, maxLv: 10, weight: 25 },
+      { speciesId: '002_bong_lua', minLv: 16, maxLv: 19, weight: 15 },
+      { speciesId: '005_kien_canh', minLv: 16, maxLv: 19, weight: 15 },
+      { speciesId: '010_chuon_chuon_kim', minLv: 10, maxLv: 14, weight: 15 },
+      { speciesId: '006_kien_ba_khoang', minLv: 32, maxLv: 34, weight: 5 }
+    ],
+    lake: [
+      { speciesId: '007_nghe', minLv: 5, maxLv: 9, weight: 45 },
+      { speciesId: '008_suu_nhi', minLv: 16, maxLv: 20, weight: 25 },
+      { speciesId: '010_chuon_chuon_kim', minLv: 11, maxLv: 15, weight: 20 },
+      { speciesId: '009_trau_nuoc', minLv: 32, maxLv: 34, weight: 10 }
+    ]
+  };
+
+  function rollWildEncounter(biome) {
+    const table = ENCOUNTER_TABLES[biome] || ENCOUNTER_TABLES.home;
+    const total = table.reduce((s, e) => s + e.weight, 0);
+    let r = Math.random() * total;
+    let pick = table[0];
+    for (const entry of table) {
+      r -= entry.weight;
+      if (r <= 0) { pick = entry; break; }
+    }
+    const level = pick.minLv + Math.floor(Math.random() * (pick.maxLv - pick.minLv + 1));
+    const isShiny = Math.random() < 0.06; // 6% Shiny chance!
+    return { id: 'enc_' + Date.now(), speciesId: pick.speciesId, level, isShiny };
+  }
+
+  let inTallGrass = false;
+  let lastPlayerPos = null;
+  let grassStepAccum = 0;
+  let encounterCooldown = 0;
   let battleState = null;
   let uiMounted = false;
 
@@ -266,6 +303,7 @@
 
   function closeModal() {
     battleState = null;
+    encounterCooldown = 2.5; // Brief grace period after leaving battle
     if (dexRafId) { cancelAnimationFrame(dexRafId); dexRafId = null; }
     const modal = document.getElementById('linhThuModal');
     if (modal) modal.style.display = 'none';
@@ -587,7 +625,7 @@
 
   function winBattle(caught) {
     if (!battleState) return;
-    const { ally, enemy, wildMob } = battleState;
+    const { ally, enemy } = battleState;
     const gainedLv = enemy.level >= ally.level ? 2 : 1;
     ally.level = Math.min(50, ally.level + gainedLv);
     const evo = getEvolveTarget(ally.speciesId);
@@ -598,11 +636,6 @@
     }
     ally.stats = calcStats(ally.speciesId, ally.level);
     ally.hp = ally.stats.maxHp;
-
-    if (caught) {
-      wildMob.x = 140 + Math.random() * 260;
-      wildMob.y = 140 + Math.random() * 220;
-    }
 
     document.getElementById('ltLog').textContent = `🏆 Chiến thắng! ${getSpecies(ally.speciesId).name} lên Lv.${ally.level}!${evoMsg}`;
     setTimeout(closeModal, 1100);
@@ -688,8 +721,7 @@
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
-    if (k === 'b' && nearestWild && !battleState) startBattle(nearestWild.mob, nearestWild.map);
-    else if (k === 'p' && !battleState) openModalTab('dex');
+    if (k === 'p' && !battleState) openModalTab('dex');
   });
 
   window.addEventListener('linh-thu-data-ready', () => {
@@ -701,80 +733,74 @@
     setActive(idx) {
       activePartyIdx = idx;
       renderPartyList();
+      if (typeof renderPixelmonSidebar === 'function') renderPixelmonSidebar();
+    },
+    selectSidebarSlot(idx) {
+      activePartyIdx = idx;
+      if (typeof renderPixelmonSidebar === 'function') renderPixelmonSidebar();
     },
     update(dt, currentMap, player, isPaused) {
       mountUI();
-      if (!document.getElementById('pixelmonPartySidebar')) renderPixelmonSidebar();
-      if (isPaused || battleState) return;
-      const list = wildSpawns[currentMap] || [];
-      nearestWild = null;
-      let bestDist = 42;
+      if (!document.getElementById('pixelmonPartySidebar') && typeof renderPixelmonSidebar === 'function') renderPixelmonSidebar();
+      if (encounterCooldown > 0) encounterCooldown = Math.max(0, encounterCooldown - dt);
+      if (isPaused || battleState || !player) return;
 
-      for (const m of list) {
-        m.timer -= dt;
-        if (m.timer <= 0) {
-          m.timer = 2.8 + Math.random() * 2.5;
-          if (Math.random() < 0.5) { m.vx = 0; m.vy = 0; }
-          else { m.vx = (Math.random() - 0.5) * 14; m.vy = (Math.random() - 0.5) * 14; }
-        }
-        m.x = Math.max(48, Math.min(460, m.x + m.vx * dt));
-        m.y = Math.max(48, Math.min(460, m.y + m.vy * dt));
-        if (Math.abs(m.vx) > 0.5) m.facing = m.vx > 0 ? 1 : -1;
+      const patches = GRASS_PATCHES[currentMap] || [];
+      const px = player.x + 8, py = player.y + 8;
+      const activePatch = patches.find((g) => px >= g.x && px <= g.x + g.w && py >= g.y && py <= g.y + g.h) || null;
+      inTallGrass = Boolean(activePatch);
 
-        if (player) {
-          const d = Math.hypot(m.x - player.x, m.y - player.y);
-          if (d < bestDist) { bestDist = d; nearestWild = { mob: m, map: currentMap }; }
+      if (lastPlayerPos && activePatch && encounterCooldown <= 0) {
+        const moved = Math.hypot(player.x - lastPlayerPos.x, player.y - lastPlayerPos.y);
+        if (moved > 0.2 && moved < 40) {
+          grassStepAccum += moved;
+          if (grassStepAccum >= 24) {
+            grassStepAccum = 0;
+            if (Math.random() < 0.28) {
+              const wild = rollWildEncounter(activePatch.biome);
+              startBattle(wild, currentMap);
+            }
+          }
         }
+      } else if (!activePatch) {
+        grassStepAccum = 0;
       }
+      lastPlayerPos = { x: player.x, y: player.y };
     },
-    collectRenderables(renderables, currentMap, ctx) {
-      const list = wildSpawns[currentMap] || [];
+    collectRenderables(renderables, currentMap, ctx, player) {
+      const patches = GRASS_PATCHES[currentMap] || [];
       const now = performance.now();
-      for (const m of list) {
-        const sp = getSpecies(m.speciesId);
-        if (!sp) continue;
+      for (const g of patches) {
         renderables.push({
-          sortY: m.y + 8,
+          sortY: g.y - 2,
           draw: () => {
-            const im = getSprite(m.speciesId, Boolean(m.isShiny));
-            const pxKey = `${m.speciesId}_${m.isShiny ? 'shiny' : 'norm'}`;
-            const pxSprite = pixelCache[pxKey] || (im && im.complete && im.naturalWidth > 0 ? buildPixelSprite(im, m.speciesId, Boolean(m.isShiny)) : null);
-            const isMoving = Math.abs(m.vx) > 0.5 || Math.abs(m.vy) > 0.5;
-            const calmSway = isMoving ? Math.sin(now * 0.008 + m.x) * 0.04 : 0;
-            const isFlying = (sp.locomotions || []).includes('fly');
-            const hoverY = isFlying ? -2.0 - Math.cos(now * 0.012 + m.x) * 0.45 : 0;
-            const drawSize = (m.speciesId === '001_hat_lua' || m.speciesId === '004_kien_lua' || m.speciesId === '007_nghe' || m.speciesId === '010_chuon_chuon_kim') ? 11 : (m.speciesId === '002_bong_lua' || m.speciesId === '005_kien_canh' || m.speciesId === '008_suu_nhi') ? 13 : 15;
-            const cx = Math.round(m.x + 8), footY = Math.round(m.y + 8);
-
             ctx.save();
-            ctx.imageSmoothingEnabled = false; // Crisp Pixel Art on 16x16 world map!
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-            ctx.beginPath(); ctx.ellipse(cx, footY, drawSize * 0.38, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(22, 101, 52, 0.55)';
+            ctx.fillRect(g.x, g.y, g.w, g.h);
+            ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(g.x, g.y, g.w, g.h);
 
-            if (pxSprite) {
-              ctx.save();
-              ctx.translate(cx, Math.round(footY - drawSize * 0.5 + hoverY));
-              ctx.rotate(calmSway);
-              if (m.facing > 0) ctx.scale(-1, 1);
-              ctx.drawImage(pxSprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
-              ctx.restore();
+            for (let ty = g.y + 6; ty < g.y + g.h - 2; ty += 10) {
+              for (let tx = g.x + 5; tx < g.x + g.w - 4; tx += 10) {
+                const sway = Math.sin(now * 0.004 + tx * 0.2 + ty * 0.1) * 0.8;
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(tx - 2, ty - 4, 2, 5);
+                ctx.fillRect(tx + 1, ty - 5, 2, 6);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(Math.round(tx - 2 + sway), ty - 5, 1.5, 2.5);
+                ctx.fillRect(Math.round(tx + 1 + sway), ty - 6, 1.5, 2.5);
+              }
             }
 
-            ctx.font = 'bold 4.2px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.lineWidth = 1.6;
-            ctx.strokeStyle = 'rgba(9, 14, 26, 0.92)';
-            const lbl = `${m.isShiny ? '✨ ' : ''}${sp.name} Lv.${m.level}`;
-            ctx.strokeText(lbl, cx, footY - drawSize - 1.5);
-            ctx.fillStyle = m.isShiny ? '#5eead4' : '#fef08a';
-            ctx.fillText(lbl, cx, footY - drawSize - 1.5);
-
-            if (nearestWild && nearestWild.mob === m) {
-              ctx.fillStyle = 'rgba(13,148,136,0.95)';
-              ctx.fillRect(cx - 17, footY - drawSize - 11.5, 34, 6.5);
-              ctx.fillStyle = '#fff';
+            if (inTallGrass && player && player.x + 8 >= g.x && player.x + 8 <= g.x + g.w && player.y + 8 >= g.y && player.y + 8 <= g.y + g.h) {
               ctx.font = 'bold 4.2px sans-serif';
-              ctx.fillText('[B] Bắt / Đấu', cx, footY - drawSize - 7);
+              ctx.textAlign = 'center';
+              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = 'rgba(9, 14, 26, 0.9)';
+              ctx.strokeText('🌿 Bụi cỏ...', player.x + 8, player.y - 8);
+              ctx.fillStyle = '#86efac';
+              ctx.fillText('🌿 Bụi cỏ...', player.x + 8, player.y - 8);
             }
             ctx.restore();
           }
