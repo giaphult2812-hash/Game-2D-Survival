@@ -7014,7 +7014,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       };
     }
     playerInventory[28] = { id: 'linh_cau', name: 'Basic Seal', quantity: 64 };
-    window.GameSealBridge = {
+    window.GameBattleBridge = {
       getCounts() {
         const counts = { linh_cau: 0, great_seal: 0, ultra_seal: 0, master_seal: 0 };
         for (const slot of playerInventory) {
@@ -7023,6 +7023,34 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           }
         }
         return counts;
+      },
+      getBagItems() {
+        const sealIds = new Set(['linh_cau', 'great_seal', 'ultra_seal', 'master_seal']);
+        const grouped = new Map();
+        for (const slot of playerInventory) {
+          if (!slot || !slot.id || slot.quantity <= 0) continue;
+          const db = typeof ITEMS_DATABASE !== 'undefined' ? ITEMS_DATABASE[slot.id] : null;
+          if (!db) continue;
+          const isSeal = sealIds.has(slot.id);
+          const isHeal = db.category === 'consumable' && (Number(db.healAmount || 0) > 0 || db.cureStatus);
+          if (!isSeal && !isHeal) continue;
+          const ex = grouped.get(slot.id);
+          if (ex) {
+            ex.quantity += Number(slot.quantity || 0);
+          } else {
+            grouped.set(slot.id, {
+              id: slot.id,
+              name: db.name || slot.name || slot.id,
+              icon: db.icon || '',
+              quantity: Number(slot.quantity || 0),
+              group: isSeal ? 'seal' : 'heal',
+              healAmount: Number(db.healAmount || 0),
+              cureStatus: db.cureStatus || false,
+              desc: db.desc || db.description || ''
+            });
+          }
+        }
+        return Array.from(grouped.values());
       },
       consume(itemId) {
         for (let i = 0; i < playerInventory.length; i++) {
@@ -7036,8 +7064,31 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           }
         }
         return false;
+      },
+      rewardBattle(gold = 0, drops = []) {
+        if (gold > 0) {
+          playerGold = (typeof playerGold === 'number' ? playerGold : 0) + gold;
+        }
+        if (Array.isArray(drops) && typeof addItemToInventory === 'function') {
+          drops.forEach((d) => {
+            if (d && d.id) addItemToInventory(d.id, d.qty || 1);
+          });
+        }
+        if (typeof renderHotbar === 'function') renderHotbar();
+        if (typeof renderInventory === 'function') renderInventory();
+      },
+      returnToSafeHeal() {
+        if (typeof currentMap !== 'undefined' && currentMap !== 'home' && typeof switchMap === 'function') {
+          switchMap('home');
+        }
+        if (typeof player !== 'undefined' && player) {
+          player.x = 496;
+          player.y = 512;
+          player.hp = player.maxHp || 200;
+        }
       }
     };
+    window.GameSealBridge = window.GameBattleBridge;
     playerInventory[29] = { id: 'wood_log', name: 'Khúc Gỗ', quantity: 32 };
     playerInventory[30] = { id: 'plant_fiber', name: 'Sợi Dây Gai', quantity: 16 };
     playerInventory[31] = { id: 'spell_gravity', name: SPELLS_DATABASE.spell_gravity.name, quantity: 1 };
@@ -15493,7 +15544,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     }
 
     function update(deltaTime) {
-      if (window.LinhThuSystem) window.LinhThuSystem.update(deltaTime, currentMap, player, isPaused);
+      if (window.LinhThuSystem) window.LinhThuSystem.update(deltaTime, currentMap, player, isPaused, currPlayerGrassTiles && currPlayerGrassTiles.size > 0);
       marketTickTimer += deltaTime;
       if (marketTickTimer >= 8.0) {
         marketTickTimer = 0;
@@ -18364,6 +18415,32 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
 
     let lastMinimapRenderAt = 0;
     let lastMinimapMapId = "";
+
+    let isMinimapExpanded = false;
+    let isMinimapCollapsed = false;
+    function toggleMinimapSize() {
+      const mmC = document.getElementById("minimapCanvas");
+      const btn = document.getElementById("minimapZoomBtn");
+      isMinimapExpanded = !isMinimapExpanded;
+      if (mmC) {
+        const sz = isMinimapExpanded ? 184 : 128;
+        mmC.width = sz;
+        mmC.height = sz;
+      }
+      if (btn) btn.textContent = isMinimapExpanded ? "🔎" : "🔍";
+      lastMinimapRenderMs = 0;
+    }
+    function toggleMinimapCollapse() {
+      const mmC = document.getElementById("minimapCanvas");
+      const leg = document.getElementById("minimapLegend");
+      const btn = document.getElementById("minimapToggleBtn");
+      isMinimapCollapsed = !isMinimapCollapsed;
+      if (mmC) mmC.style.display = isMinimapCollapsed ? "none" : "block";
+      if (leg) leg.style.display = isMinimapCollapsed ? "none" : "flex";
+      if (btn) btn.textContent = isMinimapCollapsed ? "🗺️" : "➖";
+    }
+    window.toggleMinimapSize = toggleMinimapSize;
+    window.toggleMinimapCollapse = toggleMinimapCollapse;
 
     let lastMinimapRenderMs = 0;
     function renderMinimap() {

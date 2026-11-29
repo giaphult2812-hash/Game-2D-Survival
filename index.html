@@ -72,12 +72,16 @@
   </div>
 
   <!-- BẢN ĐỒ NHỎ TRONG SUỐT GÓC PHẢI TRÊN (MINI-MAP OVERLAY) -->
-  <div id="minimapOverlay" aria-label="Bản đồ nhỏ">
-    <div id="minimapHeader">
+  <div id="minimapOverlay" aria-label="Bản đồ nhỏ" style="border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.86);box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+    <div id="minimapHeader" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
       <span id="minimapTitle">🏠 NHÀ</span>
-      <span id="minimapCoords">248, 248</span>
+      <span id="minimapCoords" style="font-size:10px;color:#94a3b8;">248, 248</span>
+      <div style="display:inline-flex;gap:3px;">
+        <button id="minimapZoomBtn" type="button" onclick="toggleMinimapSize()" title="Phóng to / Thu nhỏ bản đồ" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;border-radius:5px;padding:1px 5px;font-size:10px;cursor:pointer;">🔍</button>
+        <button id="minimapToggleBtn" type="button" onclick="toggleMinimapCollapse()" title="Thu gọn / Mở bản đồ" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;border-radius:5px;padding:1px 5px;font-size:10px;cursor:pointer;">➖</button>
+      </div>
     </div>
-    <canvas id="minimapCanvas" width="128" height="128"></canvas>
+    <canvas id="minimapCanvas" width="128" height="128" style="border-radius:8px;border:1px solid rgba(148,163,184,0.25);image-rendering:pixelated;"></canvas>
     <div id="minimapLegend">
       <span><i class="mm-dot mm-tree"></i>Cây</span>
       <span><i class="mm-dot mm-rock"></i>Đá</span>
@@ -798,8 +802,8 @@
     window.LinhThuData = { LINH_THU_REGISTRY, MOVES_DB, CATEGORY_LABELS, LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES, getShinyCanvas };
     window.dispatchEvent(new Event('linh-thu-data-ready'));
   </script>
-  <script src="scripts/game-core.js?v=20261129_1"></script>
-  <script src="scripts/linh-thu-system.js?v=20261129_1"></script>
+  <script src="scripts/game-core.js?v=20261129_5"></script>
+  <script src="scripts/linh-thu-system.js?v=20261129_5"></script>
   <script src="scripts/mobile-controls.js"></script>
 
 </body>
