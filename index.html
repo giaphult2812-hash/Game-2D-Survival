@@ -49,26 +49,27 @@
     <span>Túi Đồ</span>
     <kbd class="hud-kbd">E</kbd>
   </button>
-  <button id="btnMobileHudInfo" type="button" title="Xem chỉ số nhân vật [I]">📊 INFO</button>
-  <button id="linhThuPartyBtn" type="button" onclick="if(window.LinhThuSystem && window.LinhThuSystem.openParty) window.LinhThuSystem.openParty();" title="Mở Đội Hình Linh Thú [P]" style="position:fixed;top:12px;right:386px;z-index:260;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:10px;border:1px solid rgba(45,212,191,0.5);background:rgba(15,23,42,0.88);color:#5eead4;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-    <span>🐾</span>
-    <span>Linh Thú</span>
-  </button>
-  <button id="quickSaveGameBtn" type="button" onclick="manualSaveGameProgress()" title="Lưu tiến trình game ngay (Máy & Cloud)" style="position:fixed;top:12px;right:292px;z-index:260;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:10px;border:1px solid rgba(74,222,128,0.45);background:rgba(15,23,42,0.88);color:#86efac;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-    <span>💾</span>
-    <span id="quickSaveBtnLabel">Lưu Game</span>
-  </button>
-  <button id="playerAccountBtn" type="button" onclick="openPlayerProfileModal()" title="Đăng ký / Đăng nhập & Quản lý Lưu Cloud" style="position:fixed;top:12px;right:122px;max-width:162px;z-index:260;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid rgba(251,191,36,0.45);background:rgba(15,23,42,0.88);color:#fde047;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-    <span>👤</span>
-    <span id="playerAccountBtnLabel">Tài khoản</span>
-  </button>
-  <button id="combatFxSettingsBtn" type="button" title="Tùy chỉnh hiệu ứng & giao diện">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-    </svg>
-    <span>Cài Đặt</span>
-  </button>
+  <button id="btnMobileHudInfo" type="button" title="Xem chỉ số nhân vật [I]" style="display:none;">📊 INFO</button>
+  <div id="topRightHudBar" style="position:fixed;top:12px;right:12px;z-index:260;display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:12px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,0.45);">
+    <button id="linhThuPartyBtn" type="button" onclick="if(window.LinhThuSystem && window.LinhThuSystem.openParty) window.LinhThuSystem.openParty();" title="Đội Hình Linh Thú [P]" style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid rgba(45,212,191,0.4);background:rgba(15,23,42,0.85);color:#5eead4;font-size:12px;font-weight:700;cursor:pointer;">
+      <span>🐾</span>
+      <span>Linh Thú</span>
+    </button>
+    <button id="quickSaveGameBtn" type="button" onclick="manualSaveGameProgress()" title="Lưu tiến trình game ngay (Máy & Cloud)" style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid rgba(74,222,128,0.4);background:rgba(15,23,42,0.85);color:#86efac;font-size:12px;font-weight:700;cursor:pointer;">
+      <span>💾</span>
+      <span id="quickSaveBtnLabel">Lưu</span>
+    </button>
+    <button id="playerAccountBtn" type="button" onclick="openPlayerProfileModal()" title="Tài khoản & Lưu Cloud" style="max-width:140px;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.4);background:rgba(15,23,42,0.85);color:#fde047;font-size:12px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+      <span>👤</span>
+      <span id="playerAccountBtnLabel">Tài khoản</span>
+    </button>
+    <button id="combatFxSettingsBtn" type="button" title="Cài đặt hiệu ứng & giao diện" style="position:static;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
 
   <!-- BẢN ĐỒ NHỎ TRONG SUỐT GÓC PHẢI TRÊN (MINI-MAP OVERLAY) -->
   <div id="minimapOverlay" aria-label="Bản đồ nhỏ">
