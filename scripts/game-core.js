@@ -1,3 +1,4 @@
+var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [], lake: [] });
     // -------------------------------------------------------------
     // 1. CẤU HÌNH QUY CHUẨN 16x16 & ZOOM CAMERA (Yêu cầu 1, 3, 4)
     // -------------------------------------------------------------
@@ -4867,6 +4868,9 @@
 
     const NPC_SHOP_CATALOG = [
       { id: "linh_cau", price: 25, qty: 1 },
+      { id: "great_seal", price: 75, qty: 1 },
+      { id: "ultra_seal", price: 180, qty: 1 },
+      { id: "master_seal", price: 1500, qty: 1 },
       { id: "arrow", price: 3, qty: 5 },
       { id: "coal", price: 5, qty: 2 },
       { id: "apple", price: 5, qty: 1 },
@@ -6963,19 +6967,77 @@
     playerInventory[25] = { id: 'coal', name: 'Than Đá', quantity: 16 };
     playerInventory[26] = { id: 'boar_unripe', name: 'Thịt Heo Sống', quantity: 4 };
     playerInventory[27] = { id: 'chicken_unripe', name: 'Thịt Gà Sống', quantity: 4 };
-    if (typeof ITEMS_DATABASE !== "undefined" && !ITEMS_DATABASE.linh_cau) {
+    if (typeof ITEMS_DATABASE !== "undefined") {
       ITEMS_DATABASE.linh_cau = {
         id: "linh_cau",
-        name: "Linh Cầu",
+        name: "Basic Seal",
         category: "consumable",
-        icon: "assets/items/linh_cau.png?v=20261129_1",
+        icon: "assets/items/linh_cau.png?v=20261129_2",
         maxStack: 64,
         price: 25,
         value: 10,
-        desc: "Ngọc Ấn Linh Cầu dùng để thu phục Linh Thú hoang dã. Máu càng thấp tỉ lệ bắt càng cao."
+        catchMultiplier: 1.0,
+        desc: "Ấn thạch cấp cơ bản (Tỉ lệ bắt ×1.0). Dùng để thu phục Linh Thú hoang dã."
+      };
+      ITEMS_DATABASE.great_seal = {
+        id: "great_seal",
+        name: "Great Seal",
+        category: "consumable",
+        icon: "assets/items/great_seal.png?v=20261129_2",
+        maxStack: 64,
+        price: 75,
+        value: 30,
+        catchMultiplier: 1.5,
+        desc: "Ấn thạch Huyết Ngọc (Tỉ lệ bắt ×1.5). Mạnh hơn Basic Seal 50%."
+      };
+      ITEMS_DATABASE.ultra_seal = {
+        id: "ultra_seal",
+        name: "Ultra Seal",
+        category: "consumable",
+        icon: "assets/items/ultra_seal.png?v=20261129_2",
+        maxStack: 64,
+        price: 180,
+        value: 75,
+        catchMultiplier: 2.0,
+        desc: "Ấn thạch Hoàng Kim Vương Miện (Tỉ lệ bắt ×2.0). Chuyên dùng bắt Linh Thú hiếm."
+      };
+      ITEMS_DATABASE.master_seal = {
+        id: "master_seal",
+        name: "Master Seal",
+        category: "consumable",
+        icon: "assets/items/master_seal.png?v=20261129_2",
+        maxStack: 64,
+        price: 1500,
+        value: 600,
+        catchMultiplier: 255.0,
+        desc: "Thiên Dực Thánh Ấn tối thượng (Tỉ lệ bắt 100%). Thu phục mọi Linh Thú không bao giờ trượt."
       };
     }
-    playerInventory[28] = { id: 'linh_cau', name: 'Linh Cầu', quantity: 64 };
+    playerInventory[28] = { id: 'linh_cau', name: 'Basic Seal', quantity: 64 };
+    window.GameSealBridge = {
+      getCounts() {
+        const counts = { linh_cau: 0, great_seal: 0, ultra_seal: 0, master_seal: 0 };
+        for (const slot of playerInventory) {
+          if (slot && Object.prototype.hasOwnProperty.call(counts, slot.id)) {
+            counts[slot.id] += Number(slot.quantity || 0);
+          }
+        }
+        return counts;
+      },
+      consume(itemId) {
+        for (let i = 0; i < playerInventory.length; i++) {
+          const slot = playerInventory[i];
+          if (slot && slot.id === itemId && slot.quantity > 0) {
+            slot.quantity -= 1;
+            if (slot.quantity <= 0) playerInventory[i] = null;
+            if (typeof renderHotbar === 'function') renderHotbar();
+            if (typeof renderInventory === 'function') renderInventory();
+            return true;
+          }
+        }
+        return false;
+      }
+    };
     playerInventory[29] = { id: 'wood_log', name: 'Khúc Gỗ', quantity: 32 };
     playerInventory[30] = { id: 'plant_fiber', name: 'Sợi Dây Gai', quantity: 16 };
     playerInventory[31] = { id: 'spell_gravity', name: SPELLS_DATABASE.spell_gravity.name, quantity: 1 };
