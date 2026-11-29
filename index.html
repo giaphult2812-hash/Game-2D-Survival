@@ -50,7 +50,7 @@
     <kbd class="hud-kbd">E</kbd>
   </button>
   <button id="btnMobileHudInfo" type="button" title="Xem chỉ số nhân vật [I]" style="display:none;">📊 INFO</button>
-  <div id="topRightHudBar" style="position:fixed;top:12px;right:12px;z-index:260;display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:12px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,0.45);">
+  <div id="topRightHudBar" style="position:fixed;top:12px;right:12px;z-index:260;display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.22);box-shadow:0 6px 18px rgba(0,0,0,0.45);">
     <button id="linhThuPartyBtn" type="button" onclick="if(window.LinhThuSystem && window.LinhThuSystem.openParty) window.LinhThuSystem.openParty();" title="Đội Hình Linh Thú [P]" style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid rgba(45,212,191,0.4);background:rgba(15,23,42,0.85);color:#5eead4;font-size:12px;font-weight:700;cursor:pointer;">
       <span>🐾</span>
       <span>Linh Thú</span>
@@ -794,12 +794,12 @@
   <script type="module">
     import { LINH_THU_REGISTRY } from './scripts/linh-thu/registry.js';
     import { MOVES_DB, CATEGORY_LABELS } from './scripts/linh-thu/shared-moves.js';
-    import { LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES } from './scripts/linh-thu/linh-thu-rig-engine.js';
-    window.LinhThuData = { LINH_THU_REGISTRY, MOVES_DB, CATEGORY_LABELS, LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES };
+    import { LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES, getShinyCanvas } from './scripts/linh-thu/linh-thu-rig-engine.js';
+    window.LinhThuData = { LINH_THU_REGISTRY, MOVES_DB, CATEGORY_LABELS, LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES, getShinyCanvas };
     window.dispatchEvent(new Event('linh-thu-data-ready'));
   </script>
-  <script src="scripts/game-core.js?v=20261128_6"></script>
-  <script src="scripts/linh-thu-system.js?v=13"></script>
+  <script src="scripts/game-core.js?v=20261129_1"></script>
+  <script src="scripts/linh-thu-system.js?v=20261129_1"></script>
   <script src="scripts/mobile-controls.js"></script>
 
 </body>

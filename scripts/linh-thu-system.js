@@ -285,15 +285,15 @@
       let html = '';
       for (let i = 0; i < 6; i++) {
         const p = party[i];
-        if (p && spMap[p.speciesId]) {
-          const sp = spMap[p.speciesId];
+        const sp = p ? getSpecies(p.speciesId) : null;
+        if (p && sp) {
         const maxHp = (p.stats && p.stats.maxHp) ? p.stats.maxHp : 50;
         const curHp = Math.max(0, Math.min(maxHp, typeof p.hp === 'number' ? p.hp : maxHp));
         const hpPct = Math.round((curHp / maxHp) * 100);
         const hpColor = hpPct > 50 ? '#22c55e' : (hpPct > 20 ? '#eab308' : '#ef4444');
         const isActive = (i === activePartyIdx);
-        html += `<div onclick="window.LinhThuSystem.selectSidebarSlot(${i})" title="${sp.name} Lv.${p.level} (HP: ${curHp}/${maxHp}) - Bấm để chọn ra trận" style="width:142px;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:10px;cursor:pointer;background:${isActive ? 'rgba(13,148,136,0.34)' : 'rgba(15,23,42,0.82)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};box-shadow:${isActive ? '0 0 12px rgba(45,212,191,0.35)' : '0 3px 10px rgba(0,0,0,0.4)'};backdrop-filter:blur(6px);transition:transform 0.12s;">
-          <img src="${sp.imgSrc}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;" />
+        html += `<div onclick="window.LinhThuSystem.selectSidebarSlot(${i})" title="${sp.name} Lv.${p.level} (HP: ${curHp}/${maxHp}) - Bấm để chọn ra trận" style="width:142px;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:10px;cursor:pointer;background:${isActive ? 'rgba(13,148,136,0.38)' : 'rgba(15,23,42,0.9)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};box-shadow:${isActive ? '0 0 12px rgba(45,212,191,0.35)' : '0 3px 10px rgba(0,0,0,0.4)'};">
+          <img src="${sp.baseImage}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;" />
           <div style="flex:1;min-width:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#f8fafc;">
               <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sp.name}</span>
