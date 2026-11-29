@@ -1,228 +1,89 @@
 /**
- * Linh Thú System Module (Overworld Spawn + 2.5D Battle/Capture + Evolution Lv.16/Lv.32 Max Lv.50)
- * Hooks cleanly into game-core.js without altering existing movement or AABB collision logic.
+ * Unified Linh Thú System (Single Source of Truth: window.LinhThuData)
+ * Combines:
+ * 1. Overworld Spawning & Calm Movement (Home, Forest, Lake)
+ * 2. 2.5D Battle & Capture Arena (ATK / SP.ATK / STATUS, Evolution Lv.16/32, Max Lv.50)
+ * 3. Built-in Linh Thú Dex & 20-Frame Soft-Mesh Preview Studio inside http://localhost:3000/
  */
 (function () {
-  const SPECIES = {
-    '001_hat_lua': {
-      id: '001_hat_lua', dex: '#001', name: 'Hạt Lúa', element: 'THẢO',
-      imgSrc: 'linh-thu/001_hat_lua/base.png?v=3',
-      evolveTo: '002_bong_lua', evolveLevel: 16,
-      baseStats: { hp: 55, atk: 52, def: 58, spAtk: 56, spDef: 55, spd: 48 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'roar_cry', lv: 4 },
-        { moveId: 'vine_whip', lv: 5 },
-        { moveId: 'seed_shot', lv: 12 },
-        { moveId: 'leaf_blade', lv: 16 }
-      ]
-    },
-    '002_bong_lua': {
-      id: '002_bong_lua', dex: '#002', name: 'Bông Lúa', element: 'THẢO',
-      imgSrc: 'linh-thu/002_bong_lua/base.png?v=3',
-      evolveTo: '003_lua_chin', evolveLevel: 32,
-      baseStats: { hp: 78, atk: 74, def: 72, spAtk: 88, spDef: 80, spd: 86 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'roar_cry', lv: 4 },
-        { moveId: 'vine_whip', lv: 5 },
-        { moveId: 'seed_shot', lv: 12 },
-        { moveId: 'leaf_blade', lv: 16 },
-        { moveId: 'scratch_claw', lv: 16 },
-        { moveId: 'solar_bloom', lv: 24 },
-        { moveId: 'solar_beam_tm', lv: 32 }
-      ]
-    },
-    '003_lua_chin': {
-      id: '003_lua_chin', dex: '#003', name: 'Lúa Chín Cuối Đầu', element: 'THẢO',
-      imgSrc: 'linh-thu/003_lua_chin/base.png?v=3',
-      evolveTo: null, evolveLevel: null,
-      baseStats: { hp: 105, atk: 96, def: 94, spAtk: 124, spDef: 108, spd: 102 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'roar_cry', lv: 4 },
-        { moveId: 'vine_whip', lv: 5 },
-        { moveId: 'seed_shot', lv: 12 },
-        { moveId: 'leaf_blade', lv: 16 },
-        { moveId: 'scratch_claw', lv: 16 },
-        { moveId: 'solar_bloom', lv: 24 },
-        { moveId: 'solar_beam_tm', lv: 32 },
-        { moveId: 'royal_canopy', lv: 32 },
-        { moveId: 'emerald_tempest', lv: 50 }
-      ]
-    },
-    '004_kien_lua': {
-      id: '004_kien_lua', dex: '#004', name: 'Kiến Lửa', element: 'HỎA',
-      imgSrc: 'linh-thu/004_kien_lua/base.png?v=1',
-      evolveTo: '005_kien_canh', evolveLevel: 16,
-      baseStats: { hp: 50, atk: 62, def: 48, spAtk: 58, spDef: 46, spd: 64 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'roar_cry', lv: 4 },
-        { moveId: 'bite_fang', lv: 5 },
-        { moveId: 'ember_shot', lv: 12 },
-        { moveId: 'flame_charge', lv: 16 }
-      ]
-    },
-    '005_kien_canh': {
-      id: '005_kien_canh', dex: '#005', name: 'Kiến Cánh', element: 'HỎA',
-      imgSrc: 'linh-thu/005_kien_canh/base.png?v=1',
-      evolveTo: '006_kien_ba_khoang', evolveLevel: 32,
-      baseStats: { hp: 72, atk: 86, def: 68, spAtk: 82, spDef: 64, spd: 96 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'bite_fang', lv: 5 },
-        { moveId: 'ember_shot', lv: 12 },
-        { moveId: 'flame_charge', lv: 16 },
-        { moveId: 'scratch_claw', lv: 16 },
-        { moveId: 'fire_burst_tm', lv: 24 },
-        { moveId: 'drill_pierce', lv: 32 }
-      ]
-    },
-    '006_kien_ba_khoang': {
-      id: '006_kien_ba_khoang', dex: '#006', name: 'Kiến Ba Khoang', element: 'HỎA',
-      imgSrc: 'linh-thu/006_kien_ba_khoang/base.png?v=1',
-      evolveTo: null, evolveLevel: null,
-      baseStats: { hp: 94, atk: 122, def: 88, spAtk: 108, spDef: 82, spd: 118 },
-      learnset: [
-        { moveId: 'flame_charge', lv: 16 },
-        { moveId: 'fire_burst_tm', lv: 24 },
-        { moveId: 'drill_pierce', lv: 32 },
-        { moveId: 'inferno_nova', lv: 50 }
-      ]
-    },
-    '007_nghe': {
-      id: '007_nghe', dex: '#007', name: 'Nghé', element: 'THỦY',
-      imgSrc: 'linh-thu/007_nghe/base.png?v=1',
-      evolveTo: '008_suu_nhi', evolveLevel: 16,
-      baseStats: { hp: 64, atk: 60, def: 62, spAtk: 52, spDef: 56, spd: 46 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'roar_cry', lv: 4 },
-        { moveId: 'horn_ram', lv: 5 },
-        { moveId: 'water_pulse', lv: 12 },
-        { moveId: 'mud_stomp', lv: 16 }
-      ]
-    },
-    '008_suu_nhi': {
-      id: '008_suu_nhi', dex: '#008', name: 'Sửu Nhi', element: 'THỦY',
-      imgSrc: 'linh-thu/008_suu_nhi/base.png?v=1',
-      evolveTo: '009_trau_nuoc', evolveLevel: 32,
-      baseStats: { hp: 88, atk: 88, def: 86, spAtk: 74, spDef: 78, spd: 68 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'horn_ram', lv: 5 },
-        { moveId: 'water_pulse', lv: 12 },
-        { moveId: 'mud_stomp', lv: 16 },
-        { moveId: 'hydro_pump_tm', lv: 24 },
-        { moveId: 'tidal_horn', lv: 32 }
-      ]
-    },
-    '009_trau_nuoc': {
-      id: '009_trau_nuoc', dex: '#009', name: 'Trâu Nước', element: 'THỦY',
-      imgSrc: 'linh-thu/009_trau_nuoc/base.png?v=1',
-      evolveTo: null, evolveLevel: null,
-      baseStats: { hp: 122, atk: 118, def: 114, spAtk: 96, spDef: 102, spd: 82 },
-      learnset: [
-        { moveId: 'mud_stomp', lv: 16 },
-        { moveId: 'hydro_pump_tm', lv: 24 },
-        { moveId: 'tidal_horn', lv: 32 },
-        { moveId: 'tsunami_wrath', lv: 50 }
-      ]
-    },
-    '010_chuon_chuon_kim': {
-      id: '010_chuon_chuon_kim', dex: '#010', name: 'Chuồn Chuồn Kim', element: 'PHI HÀNH',
-      imgSrc: 'linh-thu/010_chuon_chuon_kim/base.png?v=1',
-      evolveTo: null, evolveLevel: null,
-      baseStats: { hp: 74, atk: 88, def: 64, spAtk: 92, spDef: 72, spd: 126 },
-      learnset: [
-        { moveId: 'tackle_seed', lv: 1 },
-        { moveId: 'quick_dash', lv: 5 },
-        { moveId: 'wind_cutter', lv: 12 },
-        { moveId: 'aerial_ace', lv: 22 },
-        { moveId: 'cyclone_tempest', lv: 50 }
-      ]
-    }
-  };
+  const getRegistry = () => (window.LinhThuData ? window.LinhThuData.LINH_THU_REGISTRY : []);
+  const getMovesDb = () => (window.LinhThuData ? window.LinhThuData.MOVES_DB : {});
+  const getCatLabels = () => (window.LinhThuData ? window.LinhThuData.CATEGORY_LABELS : {});
 
-  const MOVES = {
-    tackle_seed: { id: 'tackle_seed', name: 'Lao Húc', cls: 'ATK', power: 40, color: '#fde047' },
-    roar_cry: { id: 'roar_cry', name: 'Gầm Vang', cls: 'STATUS', power: 0, color: '#fbbf24' },
-    vine_whip: { id: 'vine_whip', name: 'Roi Mầm Xanh', cls: 'ATK', power: 50, color: '#4ade80' },
-    seed_shot: { id: 'seed_shot', name: 'Đạn Hạt Ngọc', cls: 'SP.ATK', power: 65, color: '#34d399' },
-    leaf_blade: { id: 'leaf_blade', name: 'Phi Diệp Trảm', cls: 'ATK', power: 85, color: '#22c55e' },
-    scratch_claw: { id: 'scratch_claw', name: 'Trảo Xé Gió', cls: 'ATK', power: 70, color: '#facc15' },
-    solar_bloom: { id: 'solar_bloom', name: 'Bão Hạt Vàng', cls: 'SP.ATK', power: 95, color: '#fbbf24' },
-    solar_beam_tm: { id: 'solar_beam_tm', name: 'Tia Nắng Mặt Trời', cls: 'SP.ATK', power: 115, color: '#a3e635' },
-    royal_canopy: { id: 'royal_canopy', name: 'Thịnh Vượng Hoàng Kim', cls: 'SP.ATK', power: 120, color: '#f59e0b' },
-    emerald_tempest: { id: 'emerald_tempest', name: 'Đại Bão Lục Bảo', cls: 'SP.ATK', power: 135, color: '#10b981' },
-    bite_fang: { id: 'bite_fang', name: 'Ngoạm Lửa', cls: 'ATK', power: 55, color: '#fb923c' },
-    ember_shot: { id: 'ember_shot', name: 'Tia Lửa Đỏ', cls: 'SP.ATK', power: 60, color: '#f97316' },
-    flame_charge: { id: 'flame_charge', name: 'Xung Kích Hỏa Diệm', cls: 'ATK', power: 75, color: '#ea580c' },
-    fire_burst_tm: { id: 'fire_burst_tm', name: 'Hỏa Cầu Bùng Nổ', cls: 'SP.ATK', power: 100, color: '#ef4444' },
-    drill_pierce: { id: 'drill_pierce', name: 'Song Mũi Khoan Lửa', cls: 'ATK', power: 115, color: '#fdba74' },
-    inferno_nova: { id: 'inferno_nova', name: 'Bão Lửa Ba Khoang', cls: 'SP.ATK', power: 135, color: '#dc2626' },
-    horn_ram: { id: 'horn_ram', name: 'Húc Sừng', cls: 'ATK', power: 55, color: '#fde68a' },
-    water_pulse: { id: 'water_pulse', name: 'Sóng Thủy Triều', cls: 'SP.ATK', power: 65, color: '#38bdf8' },
-    mud_stomp: { id: 'mud_stomp', name: 'Giậm Đất Lở', cls: 'ATK', power: 80, color: '#d97706' },
-    hydro_pump_tm: { id: 'hydro_pump_tm', name: 'Vòi Rồng Thủy Lực', cls: 'SP.ATK', power: 110, color: '#0284c7' },
-    tidal_horn: { id: 'tidal_horn', name: 'Sừng Thủy Thần', cls: 'ATK', power: 115, color: '#7dd3fc' },
-    tsunami_wrath: { id: 'tsunami_wrath', name: 'Đại Hồng Thủy', cls: 'SP.ATK', power: 135, color: '#0ea5e9' },
-    quick_dash: { id: 'quick_dash', name: 'Lao Tốc Độ', cls: 'ATK', power: 55, color: '#bae6fd' },
-    wind_cutter: { id: 'wind_cutter', name: 'Lưỡi Gió Bạc', cls: 'SP.ATK', power: 75, color: '#7dd3fc' },
-    aerial_ace: { id: 'aerial_ace', name: 'Phi Không Kích', cls: 'ATK', power: 90, color: '#e0f2fe' },
-    cyclone_tempest: { id: 'cyclone_tempest', name: 'Cuồng Phong Bão Tố', cls: 'SP.ATK', power: 130, color: '#38bdf8' }
-  };
+  function getSpecies(id) {
+    return getRegistry().find((m) => m.id === id) || null;
+  }
+
+  function getEvolveTarget(speciesId) {
+    if (speciesId === '001_hat_lua') return { to: '002_bong_lua', lv: 16 };
+    if (speciesId === '002_bong_lua') return { to: '003_lua_chin', lv: 32 };
+    if (speciesId === '004_kien_lua') return { to: '005_kien_canh', lv: 16 };
+    if (speciesId === '005_kien_canh') return { to: '006_kien_ba_khoang', lv: 32 };
+    if (speciesId === '007_nghe') return { to: '008_suu_nhi', lv: 16 };
+    if (speciesId === '008_suu_nhi') return { to: '009_trau_nuoc', lv: 32 };
+    return null;
+  }
 
   const imgCache = {};
-  const crispCache = {};
-  function getSprite(speciesId) {
+  const pixelCache = {};
+  function buildPixelSprite(im, speciesId, isShiny) {
+    const key = `${speciesId}_${isShiny ? 'shiny' : 'norm'}`;
+    if (pixelCache[key]) return pixelCache[key];
+
+    const src = isShiny && window.LinhThuData?.getShinyCanvas
+      ? window.LinhThuData.getShinyCanvas(im, speciesId)
+      : im;
+
+    // 16x16 crisp pixel-art downsample (imageSmoothingEnabled = false!) + 1px dark pixel outline
+    const c = document.createElement('canvas');
+    c.width = 18; c.height = 18;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, 1, 1, 16, 16);
+
+    const sil = document.createElement('canvas');
+    sil.width = 18; sil.height = 18;
+    const sctx = sil.getContext('2d');
+    sctx.imageSmoothingEnabled = false;
+    sctx.drawImage(c, 0, 0);
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = '#0f172a';
+    sctx.fillRect(0, 0, 18, 18);
+
+    const out = document.createElement('canvas');
+    out.width = 18; out.height = 18;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(([ox, oy]) => octx.drawImage(sil, ox, oy));
+    octx.drawImage(c, 0, 0);
+    pixelCache[key] = out;
+    return out;
+  }
+
+  function getSprite(speciesId, isShiny = false) {
+    const sp = getSpecies(speciesId);
+    if (!sp || !sp.baseImage) return null;
     if (!imgCache[speciesId]) {
       const im = new Image();
       im.onload = () => {
-        // Two-step downscale (512 -> 128 -> 48) for crisp, non-blurry rendering on 16x16 map
-        const c1 = document.createElement('canvas');
-        c1.width = 128; c1.height = 128;
-        const ctx1 = c1.getContext('2d');
-        ctx1.imageSmoothingEnabled = true;
-        ctx1.imageSmoothingQuality = 'high';
-        ctx1.drawImage(im, 0, 0, 128, 128);
-
-        const c2 = document.createElement('canvas');
-        c2.width = 48; c2.height = 48;
-        const ctx2 = c2.getContext('2d');
-        ctx2.imageSmoothingEnabled = true;
-        ctx2.imageSmoothingQuality = 'high';
-        ctx2.drawImage(c1, 2, 2, 44, 44);
-
-        // Bake a crisp 1.5px dark silhouette outline (zero fuzzy halo/glow!)
-        const sil = document.createElement('canvas');
-        sil.width = 48; sil.height = 48;
-        const sctx = sil.getContext('2d');
-        sctx.drawImage(c2, 0, 0);
-        sctx.globalCompositeOperation = 'source-in';
-        sctx.fillStyle = '#0f172a';
-        sctx.fillRect(0, 0, 48, 48);
-
-        const out = document.createElement('canvas');
-        out.width = 48; out.height = 48;
-        const octx = out.getContext('2d');
-        const d = 1.6;
-        [[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,-d],[-d,d],[d,d]].forEach(([ox, oy]) => {
-          octx.drawImage(sil, ox, oy);
-        });
-        octx.drawImage(c2, 0, 0);
-        crispCache[speciesId] = out;
+        buildPixelSprite(im, speciesId, false);
+        if (window.LinhThuData?.getShinyCanvas) buildPixelSprite(im, speciesId, true);
       };
-      im.src = SPECIES[speciesId].imgSrc;
+      im.src = sp.baseImage;
       imgCache[speciesId] = im;
     }
-    return imgCache[speciesId];
+    const im = imgCache[speciesId];
+    if (im.complete && im.naturalWidth > 0) {
+      return isShiny && window.LinhThuData?.getShinyCanvas
+        ? window.LinhThuData.getShinyCanvas(im, speciesId)
+        : im;
+    }
+    return im;
   }
-  Object.keys(SPECIES).forEach(getSprite);
 
   function calcStats(speciesId, lv) {
-    const b = SPECIES[speciesId].baseStats;
+    const sp = getSpecies(speciesId);
+    const b = sp ? sp.stats : { hp: 60, atk: 60, def: 60, spAtk: 60, spDef: 60, spd: 60 };
     const scale = (stat) => Math.floor((stat * 2 * lv) / 100) + lv + 10;
     const maxHp = Math.floor((b.hp * 2 * lv) / 100) + lv + 20;
     return {
@@ -235,48 +96,64 @@
     };
   }
 
-  function getActiveMoves(speciesId, lv) {
-    const learned = SPECIES[speciesId].learnset.filter((m) => m.lv <= lv).map((m) => MOVES[m.moveId]);
-    return learned.slice(-4);
+  function parseBadgeLv(badge) {
+    const m = String(badge || '').match(/Lv\.(\d+)/i);
+    return m ? Number(m[1]) : 1;
   }
 
-  function createInstance(speciesId, level) {
+  function getActiveMoves(speciesId, lv) {
+    const sp = getSpecies(speciesId);
+    const db = getMovesDb();
+    if (!sp || !sp.learnset) return [];
+    const learned = sp.learnset
+      .filter((e) => e.source === 'level' || e.source === 'evolution')
+      .filter((e) => parseBadgeLv(e.badge) <= lv)
+      .map((e) => db[e.moveId])
+      .filter(Boolean);
+    return (learned.length ? learned : Object.values(db).slice(0, 4)).slice(-4);
+  }
+
+  function createInstance(speciesId, level, isShiny = false) {
     const st = calcStats(speciesId, level);
     return {
       uid: 'lt_' + Math.random().toString(36).slice(2, 8),
       speciesId,
+      isShiny,
       level: Math.min(50, level),
-      exp: 0,
       hp: st.maxHp,
       stats: st
     };
   }
 
-  // Player's Linh Thú Party (starts with Lv.5 #001 Hạt Lúa!)
-  const party = [createInstance('001_hat_lua', 5)];
+  const party = [];
   let activePartyIdx = 0;
 
-  // Overworld wild Linh Thú per map
+  function ensurePartyInitialized() {
+    if (party.length === 0 && getSpecies('001_hat_lua')) {
+      party.push(createInstance('001_hat_lua', 5));
+    }
+  }
+
   const wildSpawns = {
     home: [
-      { id: 'w_home_1', speciesId: '001_hat_lua', level: 4, x: 282, y: 268, vx: 8, vy: 4, facing: -1, timer: 2.5 },
-      { id: 'w_home_2', speciesId: '004_kien_lua', level: 5, x: 266, y: 254, vx: -7, vy: 4, facing: 1, timer: 2.8 },
-      { id: 'w_home_3', speciesId: '007_nghe', level: 5, x: 224, y: 274, vx: 6, vy: -5, facing: -1, timer: 3.0 },
-      { id: 'w_home_4', speciesId: '010_chuon_chuon_kim', level: 8, x: 245, y: 235, vx: 9, vy: 4, facing: -1, timer: 2.6 }
+      { id: 'w_home_1', speciesId: '001_hat_lua', level: 4, isShiny: false, x: 282, y: 268, vx: 8, vy: 4, facing: -1, timer: 2.5 },
+      { id: 'w_home_2', speciesId: '004_kien_lua', level: 5, isShiny: false, x: 266, y: 254, vx: -7, vy: 4, facing: 1, timer: 2.8 },
+      { id: 'w_home_3', speciesId: '007_nghe', level: 5, isShiny: false, x: 224, y: 274, vx: 6, vy: -5, facing: -1, timer: 3.0 },
+      { id: 'w_home_4', speciesId: '010_chuon_chuon_kim', level: 8, isShiny: true, x: 245, y: 235, vx: 9, vy: 4, facing: -1, timer: 2.6 }
     ],
     forest: [
-      { id: 'w_for_1', speciesId: '001_hat_lua', level: 6, x: 220, y: 210, vx: 8, vy: -5, facing: -1, timer: 2.5 },
-      { id: 'w_for_2', speciesId: '004_kien_lua', level: 9, x: 320, y: 295, vx: -8, vy: 6, facing: 1, timer: 2.8 },
-      { id: 'w_for_3', speciesId: '002_bong_lua', level: 17, x: 290, y: 150, vx: 9, vy: 5, facing: -1, timer: 2.5 },
-      { id: 'w_for_4', speciesId: '005_kien_canh', level: 18, x: 175, y: 270, vx: 7, vy: -6, facing: -1, timer: 2.6 },
-      { id: 'w_for_5', speciesId: '006_kien_ba_khoang', level: 32, x: 400, y: 245, vx: -7, vy: -5, facing: 1, timer: 3.0 },
-      { id: 'w_for_6', speciesId: '010_chuon_chuon_kim', level: 12, x: 255, y: 185, vx: 10, vy: 5, facing: -1, timer: 2.4 }
+      { id: 'w_for_1', speciesId: '001_hat_lua', level: 6, isShiny: false, x: 220, y: 210, vx: 8, vy: -5, facing: -1, timer: 2.5 },
+      { id: 'w_for_2', speciesId: '004_kien_lua', level: 9, isShiny: true, x: 320, y: 295, vx: -8, vy: 6, facing: 1, timer: 2.8 },
+      { id: 'w_for_3', speciesId: '002_bong_lua', level: 17, isShiny: false, x: 290, y: 150, vx: 9, vy: 5, facing: -1, timer: 2.5 },
+      { id: 'w_for_4', speciesId: '005_kien_canh', level: 18, isShiny: false, x: 175, y: 270, vx: 7, vy: -6, facing: -1, timer: 2.6 },
+      { id: 'w_for_5', speciesId: '006_kien_ba_khoang', level: 32, isShiny: false, x: 400, y: 245, vx: -7, vy: -5, facing: 1, timer: 3.0 },
+      { id: 'w_for_6', speciesId: '010_chuon_chuon_kim', level: 12, isShiny: false, x: 255, y: 185, vx: 10, vy: 5, facing: -1, timer: 2.4 }
     ],
     lake: [
-      { id: 'w_lake_1', speciesId: '007_nghe', level: 7, x: 210, y: 220, vx: 7, vy: 5, facing: -1, timer: 2.8 },
-      { id: 'w_lake_2', speciesId: '008_suu_nhi', level: 18, x: 310, y: 260, vx: -7, vy: -5, facing: 1, timer: 2.6 },
-      { id: 'w_lake_3', speciesId: '009_trau_nuoc', level: 32, x: 260, y: 175, vx: 6, vy: 4, facing: -1, timer: 3.0 },
-      { id: 'w_lake_4', speciesId: '010_chuon_chuon_kim', level: 14, x: 185, y: 165, vx: 9, vy: -4, facing: -1, timer: 2.5 }
+      { id: 'w_lake_1', speciesId: '007_nghe', level: 7, isShiny: false, x: 210, y: 220, vx: 7, vy: 5, facing: -1, timer: 2.8 },
+      { id: 'w_lake_2', speciesId: '008_suu_nhi', level: 18, isShiny: true, x: 310, y: 260, vx: -7, vy: -5, facing: 1, timer: 2.6 },
+      { id: 'w_lake_3', speciesId: '009_trau_nuoc', level: 32, isShiny: false, x: 260, y: 175, vx: 6, vy: 4, facing: -1, timer: 3.0 },
+      { id: 'w_lake_4', speciesId: '010_chuon_chuon_kim', level: 14, isShiny: false, x: 185, y: 165, vx: 9, vy: -4, facing: -1, timer: 2.5 }
     ]
   };
 
@@ -284,38 +161,87 @@
   let battleState = null;
   let uiMounted = false;
 
-  function mountUI() {
-    if (uiMounted) return;
-    uiMounted = true;
+  // Embedded Dex Preview state
+  let dexPreviewPlayer = null;
+  let dexSelectedId = '001_hat_lua';
+  let dexFacing = -1;
+  let dexPaused = false;
+  let dexShiny = false;
+  let dexFilter = 'all';
+  let dexAnimKey = 'idle';
+  let dexRafId = null;
 
-    // Floating HUD button (top-right) to open Linh Thú Party / Battle
+  function mountUI() {
+    if (uiMounted || !document.body) return;
+    uiMounted = true;
+    ensurePartyInitialized();
+
     const hudBtn = document.createElement('button');
     hudBtn.id = 'linhThuHudBtn';
-    hudBtn.textContent = '🐾 Linh Thú (1)';
+    hudBtn.textContent = `🐾 Linh Thú (${party.length || 1})`;
     hudBtn.style.cssText = 'position:fixed;top:58px;right:16px;z-index:900;background:linear-gradient(135deg,#0f766e,#115e59);color:#ecfdf5;border:1px solid #2dd4bf;padding:7px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4)';
-    hudBtn.onclick = () => openPartyModal();
+    hudBtn.onclick = () => openModalTab('dex');
     document.body.appendChild(hudBtn);
 
-    // Battle & Party Modal
     const modal = document.createElement('div');
     modal.id = 'linhThuModal';
-    modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,10,18,0.82);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;color:#f1f5f9';
+    modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,10,18,0.86);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif;color:#f1f5f9';
     modal.innerHTML = `
-      <div style="background:#0f172a;border:2px solid #2dd4bf;border-radius:16px;max-width:740px;width:100%;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.7)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <strong id="ltModalTitle" style="font-size:16px;color:#5eead4">⚔️ SÂN ĐẤU LINH THÚ</strong>
-          <button id="ltCloseBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700">✖ Đóng</button>
+      <div style="background:#0f172a;border:2px solid #2dd4bf;border-radius:16px;max-width:980px;width:100%;max-height:92vh;display:flex;flex-direction:column;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,0.7)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong id="ltModalTitle" style="font-size:15px;color:#5eead4">🐾 LINH THÚ &amp; TỪ ĐIỂN</strong>
+            <div id="ltTabBar" style="display:flex;gap:6px">
+              <button id="ltTabDex" style="background:#0d9488;color:#fff;border:none;border-radius:7px;padding:5px 11px;font-weight:700;font-size:12px;cursor:pointer">📖 Từ Điển &amp; Preview 20-Frame</button>
+              <button id="ltTabParty" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:5px 11px;font-weight:700;font-size:12px;cursor:pointer">🎒 Đội Hình</button>
+            </div>
+          </div>
+          <button id="ltCloseBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;border-radius:8px;padding:5px 11px;cursor:pointer;font-weight:700">✖ Đóng</button>
         </div>
-        <div id="ltBattleView">
-          <canvas id="ltBattleCanvas" width="700" height="330" style="width:100%;border-radius:12px;border:1px solid #334155;background:#0b1322;display:block"></canvas>
+
+        <!-- BATTLE VIEW -->
+        <div id="ltBattleView" style="display:none">
+          <canvas id="ltBattleCanvas" width="700" height="320" style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;border:1px solid #334155;background:#0b1322;display:block"></canvas>
           <div id="ltLog" style="margin:8px 0;padding:8px 10px;background:#090e1a;border:1px solid #1e293b;border-radius:8px;font-size:12.5px;color:#fde047;min-height:20px"></div>
           <div id="ltMovesBar" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px"></div>
           <div style="display:flex;gap:8px">
-            <button id="ltCatchBtn" style="flex:1;background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;border:none;border-radius:9px;padding:9px;font-weight:800;cursor:pointer">🎯 Ném Cầu Bắt Thú</button>
+            <button id="ltCatchBtn" style="flex:1;background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;border:none;border-radius:9px;padding:9px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px"><img src="assets/items/linh_cau.svg?v=20261128_5" alt="" style="width:18px;height:18px;image-rendering:pixelated"> Ném Linh Cầu</button>
             <button id="ltRunBtn" style="background:#334155;color:#fff;border:none;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer">🏃 Rút Lui</button>
           </div>
         </div>
-        <div id="ltPartyView" style="display:none;max-height:380px;overflow-y:auto"></div>
+
+        <!-- PARTY VIEW -->
+        <div id="ltPartyView" style="display:none;max-height:72vh;overflow-y:auto"></div>
+
+        <!-- UNIFIED DEX & 20-FRAME PREVIEW VIEW -->
+        <div id="ltDexView" style="display:none;flex:1;min-height:0;grid-template-columns:220px 1fr 290px;gap:10px;overflow:hidden">
+          <div id="ltDexList" style="background:#111927;border:1px solid #24344d;border-radius:10px;padding:6px;overflow-y:auto;max-height:66vh;display:flex;flex-direction:column;gap:5px"></div>
+          <div style="background:#111927;border:1px solid #24344d;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+              <div>
+                <strong id="ltDexTitle" style="font-size:15px">#001 Hạt Lúa</strong>
+                <div id="ltDexStats" style="font-size:11px;color:#94a3b8;margin-top:2px"></div>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center">
+                <button id="ltDexPause" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer">⏸️</button>
+                <button id="ltDexFlip" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer">↔️</button>
+                <button id="ltDexShiny" style="background:#1e293b;color:#fde047;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer">✨ Shiny</button>
+                <label style="font-size:11px;color:#cbd5e1;cursor:pointer"><input type="checkbox" id="ltDexMesh" /> 🦴 Lưới</label>
+              </div>
+            </div>
+            <canvas id="ltDexCanvas" width="520" height="360" style="width:100%;height:300px;object-fit:contain;border-radius:8px;border:1px solid #24344d;background:radial-gradient(circle at 50% 60%,#244a38 0%,#0d1c16 80%)"></canvas>
+            <div id="ltDexCaption" style="font-size:11.5px;color:#fde047;background:#090e1a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b">01. Đang tải...</div>
+            <div id="ltDexTimeline" style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px"></div>
+          </div>
+          <div style="background:#111927;border:1px solid #24344d;border-radius:10px;padding:10px;overflow-y:auto;max-height:66vh;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700">1. CƠ BẢN &amp; DI CHUYỂN</div>
+            <div id="ltDexLoco" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700">2. KHO CHIÊU THỨC</div>
+            <div id="ltDexFilters" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+            <div id="ltDexSkills" style="display:flex;flex-direction:column;gap:4px"></div>
+            <div id="ltDexDesc" style="font-size:11px;color:#94a3b8;min-height:16px"></div>
+          </div>
+        </div>
       </div>
     `;
     document.body.appendChild(modal);
@@ -323,61 +249,240 @@
     document.getElementById('ltCloseBtn').onclick = closeModal;
     document.getElementById('ltRunBtn').onclick = closeModal;
     document.getElementById('ltCatchBtn').onclick = attemptCatch;
+    document.getElementById('ltTabDex').onclick = () => openModalTab('dex');
+    document.getElementById('ltTabParty').onclick = () => openModalTab('party');
+    document.getElementById('ltDexPause').onclick = () => {
+      dexPaused = !dexPaused;
+      document.getElementById('ltDexPause').textContent = dexPaused ? '▶️' : '⏸️';
+    };
+    document.getElementById('ltDexFlip').onclick = () => { dexFacing *= -1; };
+    document.getElementById('ltDexShiny').onclick = () => {
+      dexShiny = !dexShiny;
+      document.getElementById('ltDexShiny').style.background = dexShiny ? '#eab308' : '#1e293b';
+      document.getElementById('ltDexShiny').style.color = dexShiny ? '#0f172a' : '#fde047';
+      loadDexMonster(dexSelectedId);
+    };
   }
 
   function closeModal() {
     battleState = null;
+    if (dexRafId) { cancelAnimationFrame(dexRafId); dexRafId = null; }
     const modal = document.getElementById('linhThuModal');
     if (modal) modal.style.display = 'none';
   }
 
-  function openPartyModal() {
+  function renderPixelmonSidebar() {
+    ensurePartyInitialized();
+    let sb = document.getElementById('pixelmonPartySidebar');
+    if (!sb) {
+      sb = document.createElement('div');
+      sb.id = 'pixelmonPartySidebar';
+      sb.style.cssText = 'position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:250;display:flex;flex-direction:column;gap:6px;pointer-events:auto;font-family:Segoe UI,system-ui,sans-serif;';
+      document.body.appendChild(sb);
+    }
+    let html = '';
+    for (let i = 0; i < 6; i++) {
+      const p = party[i];
+      if (p && SPECIES[p.speciesId]) {
+        const sp = SPECIES[p.speciesId];
+        const maxHp = (p.stats && p.stats.maxHp) ? p.stats.maxHp : 50;
+        const curHp = Math.max(0, Math.min(maxHp, typeof p.hp === 'number' ? p.hp : maxHp));
+        const hpPct = Math.round((curHp / maxHp) * 100);
+        const hpColor = hpPct > 50 ? '#22c55e' : (hpPct > 20 ? '#eab308' : '#ef4444');
+        const isActive = (i === activePartyIdx);
+        html += `<div onclick="window.LinhThuSystem.selectSidebarSlot(${i})" title="${sp.name} Lv.${p.level} (HP: ${curHp}/${maxHp}) - Bấm để chọn ra trận" style="width:142px;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:10px;cursor:pointer;background:${isActive ? 'rgba(13,148,136,0.34)' : 'rgba(15,23,42,0.82)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};box-shadow:${isActive ? '0 0 12px rgba(45,212,191,0.35)' : '0 3px 10px rgba(0,0,0,0.4)'};backdrop-filter:blur(6px);transition:transform 0.12s;">
+          <img src="${sp.imgSrc}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;" />
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#f8fafc;">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sp.name}</span>
+              <span style="color:#fde047;font-size:10px;margin-left:3px;">Lv.${p.level}</span>
+            </div>
+            <div style="width:100%;height:5px;background:rgba(15,23,42,0.9);border-radius:99px;overflow:hidden;margin-top:3px;border:1px solid rgba(148,163,184,0.2);">
+              <div style="width:${hpPct}%;height:100%;background:${hpColor};transition:width 0.25s;"></div>
+            </div>
+          </div>
+        </div>`;
+      } else {
+        html += `<div style="width:142px;height:38px;border-radius:10px;background:rgba(15,23,42,0.42);border:1px dashed rgba(148,163,184,0.25);display:flex;align-items:center;justify-content:center;font-size:10px;color:rgba(148,163,184,0.45);">Trống</div>`;
+      }
+    }
+    sb.innerHTML = html;
+  }
+
+  function openModalTab(tab) {
     mountUI();
-    document.getElementById('ltModalTitle').textContent = `🐾 ĐỘI HÌNH LINH THÚ (${party.length} con • Max Lv.50)`;
+    battleState = null;
+    document.getElementById('ltTabBar').style.display = 'flex';
     document.getElementById('ltBattleView').style.display = 'none';
+    document.getElementById('ltPartyView').style.display = tab === 'party' ? 'block' : 'none';
+    document.getElementById('ltDexView').style.display = tab === 'dex' ? 'grid' : 'none';
+    document.getElementById('ltTabDex').style.background = tab === 'dex' ? '#0d9488' : '#1e293b';
+    document.getElementById('ltTabParty').style.background = tab === 'party' ? '#0d9488' : '#1e293b';
+
+    if (tab === 'party') renderPartyList();
+    if (tab === 'dex') initDexView();
+    document.getElementById('linhThuModal').style.display = 'flex';
+  }
+
+  function renderPartyList() {
+    ensurePartyInitialized();
+    document.getElementById('ltModalTitle').textContent = `🎒 ĐỘI HÌNH LINH THÚ (${party.length} con • Max Lv.50)`;
     const pv = document.getElementById('ltPartyView');
-    pv.style.display = 'block';
     pv.innerHTML = party.map((p, idx) => {
-      const sp = SPECIES[p.speciesId];
-      const moves = getActiveMoves(p.speciesId, p.level).map(m => m.name).join(', ');
+      const sp = getSpecies(p.speciesId);
+      if (!sp) return '';
+      const moves = getActiveMoves(p.speciesId, p.level).map((m) => m.name).join(', ');
       return `
         <div style="display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:8px;background:#1e293b;border:1px solid ${idx === activePartyIdx ? '#2dd4bf' : '#334155'};border-radius:10px">
-          <img src="${sp.imgSrc}" style="width:54px;height:54px;object-fit:contain;background:#0f172a;border-radius:8px;padding:4px" />
+          <img src="${sp.baseImage}" style="width:50px;height:50px;object-fit:contain;background:#0f172a;border-radius:8px;padding:4px" />
           <div style="flex:1">
-            <div style="font-weight:800;font-size:14px">${sp.dex} ${sp.name} <span style="color:#fde047">Lv.${p.level}</span></div>
-            <div style="font-size:12px;color:#94a3b8">HP: ${p.hp}/${p.stats.maxHp} • ATK ${p.stats.atk} • SP.ATK ${p.stats.spAtk} • SPD ${p.stats.spd}</div>
-            <div style="font-size:11.5px;color:#5eead4;margin-top:2px">Chiêu: ${moves}</div>
+            <div style="font-weight:800;font-size:14px">${sp.dexNumber} ${sp.name} <span style="color:#fde047">Lv.${p.level}</span></div>
+            <div style="font-size:11.5px;color:#94a3b8">HP ${p.hp}/${p.stats.maxHp} • ATK ${p.stats.atk} • SP.ATK ${p.stats.spAtk} • SPD ${p.stats.spd}</div>
+            <div style="font-size:11px;color:#5eead4;margin-top:2px">Chiêu: ${moves}</div>
           </div>
           <button onclick="window.LinhThuSystem.setActive(${idx})" style="background:${idx === activePartyIdx ? '#0d9488' : '#334155'};color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">
-            ${idx === activePartyIdx ? '✅ Đang xuất trận' : 'Chọn'}
+            ${idx === activePartyIdx ? '✅ Xuất trận' : 'Chọn'}
           </button>
         </div>
       `;
     }).join('');
-    document.getElementById('linhThuModal').style.display = 'flex';
+  }
+
+  function initDexView() {
+    document.getElementById('ltModalTitle').textContent = '📖 TỪ ĐIỂN & PREVIEW 20-FRAME (ĐỒNG BỘ 100%)';
+    const tl = document.getElementById('ltDexTimeline');
+    if (!tl.hasChildNodes()) {
+      for (let i = 0; i < 20; i++) {
+        const b = document.createElement('button');
+        b.textContent = String(i + 1).padStart(2, '0');
+        b.style.cssText = 'background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:4px;padding:3px 0;font-size:10px;cursor:pointer';
+        b.onclick = () => {
+          dexPaused = true;
+          document.getElementById('ltDexPause').textContent = '▶️';
+          if (dexPreviewPlayer) dexPreviewPlayer.frame = i;
+        };
+        tl.appendChild(b);
+      }
+    }
+
+    const filterEl = document.getElementById('ltDexFilters');
+    filterEl.innerHTML = '';
+    [['all', 'Tất cả'], ['level', 'Cấp'], ['evolution', 'Tiến hóa'], ['tm', 'Đĩa TM'], ['hidden', 'Ẩn']].forEach(([k, lbl]) => {
+      const b = document.createElement('button');
+      b.textContent = lbl;
+      b.style.cssText = `background:${dexFilter === k ? '#2ec4b6' : '#1e293b'};color:${dexFilter === k ? '#091018' : '#cbd5e1'};border:1px solid #334155;border-radius:5px;padding:3px 7px;font-size:10.5px;font-weight:700;cursor:pointer`;
+      b.onclick = () => { dexFilter = k; initDexView(); };
+      filterEl.appendChild(b);
+    });
+
+    loadDexMonster(dexSelectedId);
+    if (!dexRafId) {
+      let last = performance.now();
+      const step = (now) => {
+        const dt = Math.min(50, now - last);
+        last = now;
+        const dv = document.getElementById('ltDexView');
+        if (dv && dv.style.display !== 'none' && dexPreviewPlayer) {
+          if (!dexPaused) dexPreviewPlayer.update(dt);
+          const c = document.getElementById('ltDexCanvas');
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          dexPreviewPlayer.draw(ctx, c.width, c.height, dexFacing, document.getElementById('ltDexMesh').checked);
+          const def = dexPreviewPlayer.getAnimDef();
+          document.getElementById('ltDexCaption').textContent = `${def.label} • ${(def.labels && def.labels[dexPreviewPlayer.frame]) || ''}`;
+          Array.from(document.getElementById('ltDexTimeline').children).forEach((btn, idx) => {
+            btn.style.background = idx === dexPreviewPlayer.frame ? '#2ec4b6' : '#1e293b';
+            btn.style.color = idx === dexPreviewPlayer.frame ? '#091018' : '#cbd5e1';
+          });
+        }
+        dexRafId = requestAnimationFrame(step);
+      };
+      dexRafId = requestAnimationFrame(step);
+    }
+  }
+
+  function loadDexMonster(id) {
+    const reg = getRegistry();
+    const sp = getSpecies(id) || reg[0];
+    if (!sp || !window.LinhThuData) return;
+    dexSelectedId = sp.id;
+
+    // Render left list
+    const listEl = document.getElementById('ltDexList');
+    listEl.innerHTML = '';
+    reg.forEach((m) => {
+      const btn = document.createElement('div');
+      btn.style.cssText = `display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;cursor:pointer;background:${m.id === sp.id ? '#182b3e' : '#172235'};border:1px solid ${m.id === sp.id ? '#2ec4b6' : 'transparent'}`;
+      btn.innerHTML = `
+        <img src="${m.baseImage}" style="width:34px;height:34px;object-fit:contain;background:#0b121e;border-radius:6px" />
+        <div style="min-width:0;flex:1">
+          <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.dexNumber} ${m.name}</div>
+          <div style="font-size:10px;color:#94a3b8">${m.element}</div>
+        </div>
+      `;
+      btn.onclick = () => loadDexMonster(m.id);
+      listEl.appendChild(btn);
+    });
+
+    dexPreviewPlayer = new window.LinhThuData.LinhThuRigPlayer(sp);
+    document.getElementById('ltDexTitle').textContent = `${sp.dexNumber} ${sp.name} (${sp.element})`;
+    document.getElementById('ltDexStats').textContent =
+      `HP ${sp.stats.hp} • ATK ${sp.stats.atk} • DEF ${sp.stats.def} • SP.ATK ${sp.stats.spAtk} • SP.DEF ${sp.stats.spDef} • SPD ${sp.stats.spd}`;
+
+    const locoEl = document.getElementById('ltDexLoco');
+    locoEl.innerHTML = '';
+    const locos = ['idle', ...(sp.locomotions || ['move'])];
+    const locoTmpl = window.LinhThuData.LOCOMOTION_ANIM_TEMPLATES;
+    locos.forEach((k) => {
+      const b = document.createElement('button');
+      b.textContent = k === 'idle' ? '🌱 Idle' : `🐾 ${locoTmpl[k]?.label || k}`;
+      b.style.cssText = `background:${dexAnimKey === k ? '#2ec4b6' : '#1e293b'};color:${dexAnimKey === k ? '#091018' : '#e2e8f0'};border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer`;
+      b.onclick = () => {
+        dexAnimKey = k;
+        dexPaused = false;
+        dexPreviewPlayer.play(k, () => { dexAnimKey = 'idle'; loadDexMonster(sp.id); });
+        loadDexMonster(sp.id);
+      };
+      locoEl.appendChild(b);
+    });
+
+    const db = getMovesDb();
+    const cats = getCatLabels();
+    const skEl = document.getElementById('ltDexSkills');
+    skEl.innerHTML = '';
+    (sp.learnset || []).forEach((entry) => {
+      if (dexFilter !== 'all' && entry.source !== dexFilter) return;
+      const sk = db[entry.moveId];
+      if (!sk) return;
+      const b = document.createElement('button');
+      b.style.cssText = `display:flex;justify-content:space-between;align-items:center;text-align:left;background:${dexAnimKey === sk.id ? '#2ec4b6' : '#1e293b'};color:${dexAnimKey === sk.id ? '#091018' : '#f1f5f9'};border:1px solid #334155;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer`;
+      b.innerHTML = `<span>${sk.name} <small style="opacity:.75">${sk.damageClass} • ${cats[sk.category] || ''}</small></span><span style="font-size:10px;opacity:.85">${entry.badge}</span>`;
+      b.onclick = () => {
+        dexAnimKey = sk.id;
+        dexPaused = false;
+        document.getElementById('ltDexDesc').textContent = sk.desc;
+        dexPreviewPlayer.play(sk.id, () => { dexAnimKey = 'idle'; });
+      };
+      skEl.appendChild(b);
+    });
+    dexPreviewPlayer.play(dexAnimKey, () => { dexAnimKey = 'idle'; });
   }
 
   function startBattle(wildMob, currentMap) {
     mountUI();
+    ensurePartyInitialized();
     const ally = party[activePartyIdx];
-    ally.hp = ally.stats.maxHp; // Full heal for clean skirmish
+    ally.hp = ally.stats.maxHp;
     const enemy = createInstance(wildMob.speciesId, wildMob.level);
 
-    battleState = {
-      wildMob,
-      currentMap,
-      ally,
-      enemy,
-      busy: false,
-      vfx: null,
-      shake: 0,
-      popup: null
-    };
+    battleState = { wildMob, currentMap, ally, enemy, busy: false, vfx: null, shake: 0, popup: null };
 
-    document.getElementById('ltModalTitle').textContent = `⚔️ CHẠM TRÁN ${SPECIES[enemy.speciesId].name.toUpperCase()} Lv.${enemy.level}!`;
+    document.getElementById('ltTabBar').style.display = 'none';
+    document.getElementById('ltModalTitle').textContent = `⚔️ CHẠM TRÁN ${getSpecies(enemy.speciesId).name.toUpperCase()} Lv.${enemy.level}!`;
     document.getElementById('ltPartyView').style.display = 'none';
+    document.getElementById('ltDexView').style.display = 'none';
     document.getElementById('ltBattleView').style.display = 'block';
-    document.getElementById('ltLog').textContent = `✨ ${SPECIES[ally.speciesId].name} Lv.${ally.level} xuất trận! Hãy chọn chiêu hoặc Ném Cầu Bắt Thú.`;
+    document.getElementById('ltLog').textContent = `✨ ${getSpecies(ally.speciesId).name} Lv.${ally.level} xuất trận! Chọn chiêu hoặc Ném Cầu Bắt Thú.`;
     renderMoveButtons();
     document.getElementById('linhThuModal').style.display = 'flex';
     requestAnimationFrame(renderBattleFrame);
@@ -392,7 +497,7 @@
       const btn = document.createElement('button');
       btn.disabled = battleState.busy;
       btn.style.cssText = 'background:#1e293b;color:#f8fafc;border:1px solid #38bdf8;border-radius:9px;padding:9px 10px;text-align:left;cursor:pointer;font-weight:700;font-size:12.5px';
-      btn.innerHTML = `${m.name} <span style="float:right;color:#fde047;font-size:11px">${m.cls} ${m.power ? '• ' + m.power : ''}</span>`;
+      btn.innerHTML = `${m.name} <span style="float:right;color:#fde047;font-size:11px">${m.damageClass} ${m.power ? '• ' + m.power : ''}</span>`;
       btn.onclick = () => executePlayerMove(m);
       bar.appendChild(btn);
     });
@@ -406,16 +511,16 @@
     const { ally, enemy } = battleState;
     let dmg = 0;
     if (move.power > 0) {
-      const atkStat = move.cls === 'SP.ATK' ? ally.stats.spAtk : ally.stats.atk;
-      const defStat = move.cls === 'SP.ATK' ? enemy.stats.spDef : enemy.stats.def;
+      const atkStat = move.damageClass === 'SP_ATK' ? ally.stats.spAtk : ally.stats.atk;
+      const defStat = move.damageClass === 'SP_ATK' ? enemy.stats.spDef : enemy.stats.def;
       dmg = Math.max(8, Math.round((((2 * ally.level) / 5 + 2) * move.power * (atkStat / defStat)) / 36 + 4));
       enemy.hp = Math.max(0, enemy.hp - dmg);
     }
 
-    battleState.vfx = { color: move.color, timer: 0.45 };
+    battleState.vfx = { color: move.damageClass === 'SP_ATK' ? '#38bdf8' : '#fde047', timer: 0.45 };
     battleState.shake = move.power >= 80 ? 10 : 5;
-    battleState.popup = { text: dmg > 0 ? `-${dmg} (${move.cls})` : 'HIỆU ỨNG!', x: 520, y: 95, color: move.color, timer: 0.85 };
-    document.getElementById('ltLog').textContent = `🔥 ${SPECIES[ally.speciesId].name} dùng ${move.name}${dmg > 0 ? ` gây ${dmg} sát thương!` : '!'}`;
+    battleState.popup = { text: dmg > 0 ? `-${dmg} (${move.damageClass})` : 'HIỆU ỨNG!', x: 520, y: 95, color: '#fde047', timer: 0.85 };
+    document.getElementById('ltLog').textContent = `🔥 ${getSpecies(ally.speciesId).name} dùng ${move.name}${dmg > 0 ? ` gây ${dmg} sát thương!` : '!'}`;
 
     if (enemy.hp <= 0) {
       setTimeout(() => winBattle(false), 750);
@@ -426,10 +531,10 @@
       if (!battleState) return;
       const eMoves = getActiveMoves(enemy.speciesId, enemy.level);
       const eMove = eMoves[Math.floor(Math.random() * eMoves.length)];
-      const eDmg = eMove.power > 0 ? Math.max(5, Math.round(eMove.power * 0.25)) : 0;
+      const eDmg = eMove && eMove.power > 0 ? Math.max(5, Math.round(eMove.power * 0.25)) : 0;
       ally.hp = Math.max(1, ally.hp - eDmg);
       battleState.shake = 5;
-      document.getElementById('ltLog').textContent = `⚡ ${SPECIES[enemy.speciesId].name} phản công bằng ${eMove.name}${eDmg > 0 ? ` (-${eDmg} HP)!` : '!'}`;
+      document.getElementById('ltLog').textContent = `⚡ ${getSpecies(enemy.speciesId).name} phản công bằng ${eMove?.name || 'Lao Húc'}${eDmg > 0 ? ` (-${eDmg} HP)!` : '!'}`;
       battleState.busy = false;
       renderMoveButtons();
     }, 650);
@@ -440,9 +545,8 @@
     battleState.busy = true;
     renderMoveButtons();
     const { enemy } = battleState;
-    const hpRatio = Math.max(0, Math.min(1, enemy.hp / enemy.stats.maxHp));
-    const rate = Math.min(0.95, 0.25 + (1 - hpRatio) * 0.65);
-    document.getElementById('ltLog').textContent = `🎯 Đang ném Linh Cầu (Tỉ lệ: ${Math.round(rate * 100)}%)...`;
+    const rate = 0.45 + (1 - enemy.hp / enemy.stats.maxHp) * 0.5;
+    document.getElementById('ltLog').textContent = '🎯 Đang ném Cầu Bắt Thú...';
 
     setTimeout(() => {
       if (!battleState) return;
@@ -450,10 +554,10 @@
         party.push(enemy);
         document.getElementById('linhThuHudBtn').textContent = `🐾 Linh Thú (${party.length})`;
         battleState.popup = { text: 'THU PHỤC!', x: 520, y: 95, color: '#2dd4bf', timer: 1.0 };
-        document.getElementById('ltLog').textContent = `🎉 Tuyệt vời! Đã bắt được ${SPECIES[enemy.speciesId].name} Lv.${enemy.level}!`;
+        document.getElementById('ltLog').textContent = `🎉 Đã bắt được ${getSpecies(enemy.speciesId).name} Lv.${enemy.level}!`;
         setTimeout(() => winBattle(true), 850);
       } else {
-        document.getElementById('ltLog').textContent = '💨 Quái thú thoát khỏi cầu! Hãy đánh yếu nó thêm chút nữa!';
+        document.getElementById('ltLog').textContent = '💨 Quái thú thoát khỏi cầu! Hãy đánh yếu nó thêm!';
         battleState.busy = false;
         renderMoveButtons();
       }
@@ -462,28 +566,24 @@
 
   function winBattle(caught) {
     if (!battleState) return;
-    const { ally, enemy, wildMob, currentMap } = battleState;
-    // Grant EXP & check Lv.16 / Lv.32 Evolution (Max Lv.50)
+    const { ally, enemy, wildMob } = battleState;
     const gainedLv = enemy.level >= ally.level ? 2 : 1;
     ally.level = Math.min(50, ally.level + gainedLv);
-    const sp = SPECIES[ally.speciesId];
+    const evo = getEvolveTarget(ally.speciesId);
     let evoMsg = '';
-    if (sp.evolveTo && ally.level >= sp.evolveLevel) {
-      ally.speciesId = sp.evolveTo;
-      evoMsg = ` 🌟 TIẾN HÓA THÀNH ${SPECIES[ally.speciesId].name.toUpperCase()}!`;
+    if (evo && ally.level >= evo.lv) {
+      ally.speciesId = evo.to;
+      evoMsg = ` 🌟 TIẾN HÓA THÀNH ${getSpecies(ally.speciesId).name.toUpperCase()}!`;
     }
     ally.stats = calcStats(ally.speciesId, ally.level);
     ally.hp = ally.stats.maxHp;
 
-    // Respawn wild mob elsewhere on map
-    const list = wildSpawns[currentMap] || [];
-    const idx = list.indexOf(wildMob);
-    if (idx !== -1 && caught) {
+    if (caught) {
       wildMob.x = 140 + Math.random() * 260;
       wildMob.y = 140 + Math.random() * 220;
     }
 
-    document.getElementById('ltLog').textContent = `🏆 Chiến thắng! ${SPECIES[ally.speciesId].name} lên Lv.${ally.level}!${evoMsg}`;
+    document.getElementById('ltLog').textContent = `🏆 Chiến thắng! ${getSpecies(ally.speciesId).name} lên Lv.${ally.level}!${evoMsg}`;
     setTimeout(closeModal, 1100);
   }
 
@@ -501,35 +601,24 @@
 
     ctx.save();
     ctx.translate(sx, sy);
-
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#172554');
-    grad.addColorStop(0.55, '#1e3a5f');
-    grad.addColorStop(1, '#14532d');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+    grad.addColorStop(0, '#172554'); grad.addColorStop(0.55, '#1e3a5f'); grad.addColorStop(1, '#14532d');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-    // Platforms
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.beginPath(); ctx.ellipse(520, 195, 95, 26, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(180, 295, 115, 32, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Enemy Sprite (top-right)
     const eImg = getSprite(battleState.enemy.speciesId);
     const bob = Math.sin(performance.now() * 0.004) * 4;
-    if (eImg.complete) ctx.drawImage(eImg, 520 - 75, 55 + bob, 150, 150);
+    if (eImg && eImg.complete) ctx.drawImage(eImg, 520 - 75, 55 + bob, 150, 150);
 
-    // Ally Sprite (bottom-left, flipped facing right)
     const aImg = getSprite(battleState.ally.speciesId);
-    if (aImg.complete) {
-      ctx.save();
-      ctx.translate(180, 130 - bob);
-      ctx.scale(-1, 1);
-      ctx.drawImage(aImg, -90, 0, 180, 180);
-      ctx.restore();
+    if (aImg && aImg.complete) {
+      ctx.save(); ctx.translate(180, 130 - bob); ctx.scale(-1, 1);
+      ctx.drawImage(aImg, -90, 0, 180, 180); ctx.restore();
     }
 
-    // VFX Flash
     if (battleState.vfx && battleState.vfx.timer > 0) {
       battleState.vfx.timer -= 0.016;
       ctx.fillStyle = battleState.vfx.color;
@@ -538,30 +627,24 @@
       ctx.globalAlpha = 1;
     }
 
-    // Popup
     if (battleState.popup && battleState.popup.timer > 0) {
       battleState.popup.timer -= 0.016;
       battleState.popup.y -= 0.6;
-      ctx.font = '900 22px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.font = '900 22px sans-serif'; ctx.textAlign = 'center';
       ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
       ctx.strokeText(battleState.popup.text, battleState.popup.x, battleState.popup.y);
       ctx.fillStyle = battleState.popup.color;
       ctx.fillText(battleState.popup.text, battleState.popup.x, battleState.popup.y);
     }
-
     ctx.restore();
 
-    // HP HUD Boxes
-    drawHp(ctx, 24, 20, `${SPECIES[battleState.enemy.speciesId].name} Lv.${battleState.enemy.level}`, battleState.enemy.hp, battleState.enemy.stats.maxHp);
-    drawHp(ctx, 410, 250, `${SPECIES[battleState.ally.speciesId].name} Lv.${battleState.ally.level}`, battleState.ally.hp, battleState.ally.stats.maxHp);
-
+    drawHp(ctx, 24, 20, `${getSpecies(battleState.enemy.speciesId).name} Lv.${battleState.enemy.level}`, battleState.enemy.hp, battleState.enemy.stats.maxHp);
+    drawHp(ctx, 410, 250, `${getSpecies(battleState.ally.speciesId).name} Lv.${battleState.ally.level}`, battleState.ally.hp, battleState.ally.stats.maxHp);
     requestAnimationFrame(renderBattleFrame);
   }
 
   function drawHp(ctx, x, y, label, hp, maxHp) {
-    ctx.fillStyle = 'rgba(15,23,42,0.88)';
-    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
     ctx.fillRect(x, y, 260, 52); ctx.strokeRect(x, y, 260, 52);
     ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText(label, x + 10, y + 19);
@@ -573,40 +656,23 @@
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
-    if (k === 'b' && nearestWild && !battleState) {
-      startBattle(nearestWild.mob, nearestWild.map);
-    } else if (k === 'p' && !battleState) {
-      openPartyModal();
-    }
+    if (k === 'b' && nearestWild && !battleState) startBattle(nearestWild.mob, nearestWild.map);
+    else if (k === 'p' && !battleState) openModalTab('dex');
+  });
+
+  window.addEventListener('linh-thu-data-ready', () => {
+    ensurePartyInitialized();
+    getRegistry().forEach((m) => getSprite(m.id));
   });
 
   window.LinhThuSystem = {
-    openParty() {
-      mountUI();
-      openPartyModal();
-    },
-    exportParty() {
-      return {
-        party: Array.isArray(party) ? JSON.parse(JSON.stringify(party)) : [],
-        activePartyIdx: typeof activePartyIdx === 'number' ? activePartyIdx : 0
-      };
-    },
-    importParty(saved) {
-      if (!saved || !Array.isArray(saved.party)) return;
-      party.length = 0;
-      saved.party.forEach(p => { if (p) party.push(p); });
-      if (typeof saved.activePartyIdx === 'number' && saved.activePartyIdx >= 0 && saved.activePartyIdx < party.length) {
-        activePartyIdx = saved.activePartyIdx;
-      } else {
-        activePartyIdx = 0;
-      }
-    },
     setActive(idx) {
       activePartyIdx = idx;
-      openPartyModal();
+      renderPartyList();
     },
     update(dt, currentMap, player, isPaused) {
       mountUI();
+      if (!document.getElementById('pixelmonPartySidebar')) renderPixelmonSidebar();
       if (isPaused || battleState) return;
       const list = wildSpawns[currentMap] || [];
       nearestWild = null;
@@ -616,58 +682,50 @@
         m.timer -= dt;
         if (m.timer <= 0) {
           m.timer = 2.8 + Math.random() * 2.5;
-          if (Math.random() < 0.5) {
-            m.vx = 0; m.vy = 0;
-          } else {
-            m.vx = (Math.random() - 0.5) * 14;
-            m.vy = (Math.random() - 0.5) * 14;
-          }
+          if (Math.random() < 0.5) { m.vx = 0; m.vy = 0; }
+          else { m.vx = (Math.random() - 0.5) * 14; m.vy = (Math.random() - 0.5) * 14; }
         }
         m.x = Math.max(48, Math.min(460, m.x + m.vx * dt));
         m.y = Math.max(48, Math.min(460, m.y + m.vy * dt));
-        if (Math.abs(m.vx) > 1) m.facing = m.vx > 0 ? 1 : -1;
+        if (Math.abs(m.vx) > 0.5) m.facing = m.vx > 0 ? 1 : -1;
 
         if (player) {
           const d = Math.hypot(m.x - player.x, m.y - player.y);
-          if (d < bestDist) {
-            bestDist = d;
-            nearestWild = { mob: m, map: currentMap };
-          }
+          if (d < bestDist) { bestDist = d; nearestWild = { mob: m, map: currentMap }; }
         }
       }
     },
-    collectRenderables(renderables, currentMap, ctx, player) {
+    collectRenderables(renderables, currentMap, ctx) {
       const list = wildSpawns[currentMap] || [];
       const now = performance.now();
       for (const m of list) {
+        const sp = getSpecies(m.speciesId);
+        if (!sp) continue;
         renderables.push({
           sortY: m.y + 8,
           draw: () => {
-            const sp = SPECIES[m.speciesId];
             const im = crispCache[m.speciesId] || getSprite(m.speciesId);
-            const ready = crispCache[m.speciesId] ? true : (im.complete && im.naturalWidth > 0);
+            const ready = crispCache[m.speciesId] ? true : (im && im.complete && im.naturalWidth > 0);
             const isMoving = Math.abs(m.vx) > 0.5 || Math.abs(m.vy) > 0.5;
             const calmSway = isMoving ? Math.sin(now * 0.008 + m.x) * 0.04 : 0;
+            const isFlying = (sp.locomotions || []).includes('fly');
+            const hoverY = isFlying ? -2.0 - Math.cos(now * 0.012 + m.x) * 0.45 : 0;
             const drawSize = (m.speciesId === '001_hat_lua' || m.speciesId === '004_kien_lua' || m.speciesId === '007_nghe' || m.speciesId === '010_chuon_chuon_kim') ? 11 : (m.speciesId === '002_bong_lua' || m.speciesId === '005_kien_canh' || m.speciesId === '008_suu_nhi') ? 13 : 15;
-            const cx = m.x + 8;
-            const footY = m.y + 8;
+            const cx = m.x + 8, footY = m.y + 8;
 
             ctx.save();
-            // 1. Clean solid ground shadow (like classic 2D RPGs)
             ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
             ctx.beginPath(); ctx.ellipse(cx, footY, drawSize * 0.38, 1.9, 0, 0, Math.PI * 2); ctx.fill();
 
-            // 2. Crisp outlined sprite (no shadowBlur / no halo)
             if (ready) {
               ctx.save();
-              ctx.translate(cx, footY - drawSize * 0.5);
+              ctx.translate(cx, footY - drawSize * 0.5 + hoverY);
               ctx.rotate(calmSway);
               if (m.facing > 0) ctx.scale(-1, 1);
               ctx.drawImage(im, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
               ctx.restore();
             }
 
-            // 3. Clean minimal outlined label
             ctx.font = 'bold 4.2px sans-serif';
             ctx.textAlign = 'center';
             ctx.lineWidth = 1.6;
@@ -690,9 +748,7 @@
       }
     }
   };
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountUI);
-  } else {
-    mountUI();
-  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountUI);
+  else mountUI();
 })();
