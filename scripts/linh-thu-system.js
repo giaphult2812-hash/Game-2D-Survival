@@ -412,6 +412,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
             <div id="ltDexFilters" style="display:flex;gap:4px;flex-wrap:wrap"></div>
             <div id="ltDexSkills" style="display:flex;flex-direction:column;gap:4px"></div>
             <div id="ltDexDesc" style="font-size:11px;color:#94a3b8;min-height:16px"></div>
+            <div style="font-size:11px;color:#5eead4;font-weight:800;margin-top:4px;border-top:1px solid #24344d;padding-top:6px">3. KHO TEST TẤT CẢ HIỆU ỨNG PVFX</div>
+            <div id="ltDexAllPvfx" style="display:flex;flex-direction:column;gap:4px"></div>
           </div>
         </div>
       </div>
@@ -473,43 +475,61 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     if (modal) modal.style.display = 'none';
   }
 
+  let sidebarCollapsed = false;
   function renderPixelmonSidebar() {
     try {
       ensurePartyInitialized();
       const spMap = (typeof SPECIES !== 'undefined') ? SPECIES : ((window.LinhThuRegistry && window.LinhThuRegistry.SPECIES) || {});
+      const elemColors = { 'THẢO': '#22c55e', 'HỎA': '#f97316', 'THỦY': '#38bdf8', 'LÔI': '#facc15', 'ĐẤT': '#eab308' };
       let sb = document.getElementById('pixelmonPartySidebar');
       if (!sb) {
         sb = document.createElement('div');
         sb.id = 'pixelmonPartySidebar';
-        sb.style.cssText = 'position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:250;display:flex;flex-direction:column;gap:6px;pointer-events:auto;font-family:Segoe UI,system-ui,sans-serif;';
+        sb.style.cssText = 'position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:250;display:flex;flex-direction:column;gap:5px;pointer-events:auto;font-family:Segoe UI,system-ui,sans-serif;';
         document.body.appendChild(sb);
       }
-      let html = '';
+      let html = `<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;">
+        <span style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.4px;">${sidebarCollapsed ? '🐾' : 'ĐỘI HÌNH (' + party.length + '/6)'}</span>
+        <button onclick="window.LinhThuSystem.toggleSidebar()" title="Thu gọn / Mở rộng" style="background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;border-radius:5px;padding:1px 6px;font-size:10px;cursor:pointer;">${sidebarCollapsed ? '▶' : '◀'}</button>
+      </div>`;
       for (let i = 0; i < 6; i++) {
         const p = party[i];
-        const sp = p ? getSpecies(p.speciesId) : null;
-        if (p && sp) {
-        const maxHp = (p.stats && p.stats.maxHp) ? p.stats.maxHp : 50;
-        const curHp = Math.max(0, Math.min(maxHp, typeof p.hp === 'number' ? p.hp : maxHp));
-        const hpPct = Math.round((curHp / maxHp) * 100);
-        const hpColor = hpPct > 50 ? '#22c55e' : (hpPct > 20 ? '#eab308' : '#ef4444');
-        const isActive = (i === activePartyIdx);
-        html += `<div onclick="window.LinhThuSystem.selectSidebarSlot(${i})" title="${sp.name} Lv.${p.level} (HP: ${curHp}/${maxHp}) - Bấm để chọn ra trận" style="width:142px;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:10px;cursor:pointer;background:${isActive ? 'rgba(13,148,136,0.38)' : 'rgba(15,23,42,0.9)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};box-shadow:${isActive ? '0 0 12px rgba(45,212,191,0.35)' : '0 3px 10px rgba(0,0,0,0.4)'};">
-          <img src="${sp.baseImage}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;" />
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#f8fafc;">
-              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sp.name}</span>
-              <span style="color:#fde047;font-size:10px;margin-left:3px;">Lv.${p.level}</span>
-            </div>
-            <div style="width:100%;height:5px;background:rgba(15,23,42,0.9);border-radius:99px;overflow:hidden;margin-top:3px;border:1px solid rgba(148,163,184,0.2);">
-              <div style="width:${hpPct}%;height:100%;background:${hpColor};transition:width 0.25s;"></div>
-            </div>
-          </div>
-        </div>`;
-      } else {
-        html += `<div style="width:142px;height:38px;border-radius:10px;background:rgba(15,23,42,0.42);border:1px dashed rgba(148,163,184,0.25);display:flex;align-items:center;justify-content:center;font-size:10px;color:rgba(148,163,184,0.45);">Trống</div>`;
+        if (p && spMap[p.speciesId]) {
+          const sp = spMap[p.speciesId];
+          const maxHp = (p.stats && p.stats.maxHp) ? p.stats.maxHp : 50;
+          const curHp = Math.max(0, Math.min(maxHp, typeof p.hp === 'number' ? p.hp : maxHp));
+          const hpPct = Math.round((curHp / maxHp) * 100);
+          const hpColor = hpPct > 50 ? '#22c55e' : (hpPct > 20 ? '#eab308' : '#ef4444');
+          const expPct = typeof p.expPct === 'number' ? Math.max(0, Math.min(100, p.expPct)) : ((p.level % 16) * 6);
+          const fainted = curHp <= 0;
+          const isActive = (i === activePartyIdx && !fainted);
+          const elCol = elemColors[sp.element] || '#94a3b8';
+          if (sidebarCollapsed) {
+            html += `<div onclick="${fainted ? '' : 'window.LinhThuSystem.selectSidebarSlot(' + i + ')'}" title="${sp.name} Lv.${p.level} (${curHp}/${maxHp} HP)" style="width:40px;padding:4px;border-radius:9px;cursor:${fainted ? 'not-allowed' : 'pointer'};background:${isActive ? 'rgba(13,148,136,0.42)' : 'rgba(15,23,42,0.9)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <img src="${sp.imgSrc}" style="width:24px;height:24px;object-fit:contain;image-rendering:pixelated;${fainted ? 'filter:grayscale(1);opacity:0.55;' : ''}" />
+              <div style="width:100%;height:3px;background:#0f172a;border-radius:99px;overflow:hidden;"><div style="width:${hpPct}%;height:100%;background:${hpColor};"></div></div>
+            </div>`;
+          } else {
+            html += `<div onclick="${fainted ? '' : 'window.LinhThuSystem.selectSidebarSlot(' + i + ')'}" title="${sp.name} (${sp.element}) Lv.${p.level} · HP: ${curHp}/${maxHp}" style="width:148px;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:10px;cursor:${fainted ? 'not-allowed' : 'pointer'};background:${isActive ? 'rgba(13,148,136,0.38)' : 'rgba(15,23,42,0.9)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};box-shadow:${isActive ? '0 0 12px rgba(45,212,191,0.35)' : '0 3px 10px rgba(0,0,0,0.4)'};${fainted ? 'opacity:0.7;' : ''}">
+              <img src="${sp.imgSrc}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;${fainted ? 'filter:grayscale(1);' : ''}" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#f8fafc;">
+                  <span style="display:inline-flex;align-items:center;gap:4px;min-width:0;"><i style="width:6px;height:6px;border-radius:50%;background:${elCol};flex-shrink:0;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sp.name}</span></span>
+                  <span style="color:${fainted ? '#f87171' : '#fde047'};font-size:10px;margin-left:3px;">${fainted ? 'NGẤT' : 'Lv.' + p.level}</span>
+                </div>
+                <div style="width:100%;height:5px;background:rgba(15,23,42,0.9);border-radius:99px;overflow:hidden;margin-top:3px;">
+                  <div style="width:${hpPct}%;height:100%;background:${hpColor};transition:width 0.25s;"></div>
+                </div>
+                <div style="width:100%;height:2px;background:rgba(15,23,42,0.9);border-radius:99px;overflow:hidden;margin-top:2px;">
+                  <div style="width:${expPct}%;height:100%;background:#38bdf8;"></div>
+                </div>
+              </div>
+            </div>`;
+          }
+        } else if (!sidebarCollapsed) {
+          html += `<div style="width:148px;height:20px;border-radius:7px;background:rgba(15,23,42,0.36);border:1px dashed rgba(148,163,184,0.22);display:flex;align-items:center;justify-content:center;font-size:9.5px;color:rgba(148,163,184,0.42);">Trống</div>`;
+        }
       }
-    }
       sb.innerHTML = html;
     } catch (e) {}
   }
@@ -856,17 +876,37 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       if (dexFilter !== 'all' && entry.source !== dexFilter) return;
       const sk = db[entry.moveId];
       if (!sk) return;
+      const pvfxShort = sk.pvfx ? sk.pvfx.split('/')[1] : (sk.vfx || '');
       const b = document.createElement('button');
-      b.style.cssText = `display:flex;justify-content:space-between;align-items:center;text-align:left;background:${dexAnimKey === sk.id ? '#2ec4b6' : '#1e293b'};color:${dexAnimKey === sk.id ? '#091018' : '#f1f5f9'};border:1px solid #334155;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer`;
-      b.innerHTML = `<span>${sk.name} <small style="opacity:.75">${sk.damageClass} • ${cats[sk.category] || ''}</small></span><span style="font-size:10px;opacity:.85">${entry.badge}</span>`;
+      b.style.cssText = `display:flex;justify-content:space-between;align-items:center;text-align:left;background:${dexAnimKey === sk.id ? '#2ec4b6' : '#1e293b'};color:${dexAnimKey === sk.id ? '#091018' : '#f1f5f9'};border:1px solid #334155;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;gap:6px`;
+      b.innerHTML = `<span style="min-width:0">${sk.name} <small style="opacity:.75">${sk.damageClass} • ${cats[sk.category] || ''}</small><br><small style="color:${dexAnimKey === sk.id ? '#064e3b' : '#5eead4'};font-size:9.5px">✨ ${sk.pvfx || sk.vfx}</small></span><span style="font-size:10px;opacity:.85;white-space:nowrap">${entry.badge}</span>`;
       b.onclick = () => {
         dexAnimKey = sk.id;
         dexPaused = false;
-        document.getElementById('ltDexDesc').textContent = sk.desc;
+        document.getElementById('ltDexDesc').innerHTML = `${sk.desc}<br><span style="color:#5eead4;font-weight:700">🎬 PVFX: ${sk.pvfx || sk.vfx} (Neo: ${sk.pvfxAnchor || 'center'})</span>`;
         dexPreviewPlayer.play(sk.id, () => { dexAnimKey = 'idle'; });
       };
       skEl.appendChild(b);
     });
+
+    const allPvfxEl = document.getElementById('ltDexAllPvfx');
+    if (allPvfxEl) {
+      allPvfxEl.innerHTML = '';
+      Object.values(db).forEach((sk) => {
+        if (!sk || !sk.pvfx) return;
+        const elemColor = ELEMENT_COLORS[sk.type] || '#5eead4';
+        const btn = document.createElement('button');
+        btn.style.cssText = `display:flex;justify-content:space-between;align-items:center;text-align:left;background:${dexAnimKey === sk.id ? '#0f766e' : '#0f172a'};color:#f1f5f9;border:1px solid ${elemColor}66;border-radius:6px;padding:4px 7px;font-size:10.5px;font-weight:700;cursor:pointer;gap:6px`;
+        btn.innerHTML = `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sk.name}</span><span style="color:${elemColor};font-size:9.5px;white-space:nowrap">✨ ${sk.pvfx}</span>`;
+        btn.onclick = () => {
+          dexAnimKey = sk.id;
+          dexPaused = false;
+          document.getElementById('ltDexDesc').innerHTML = `${sk.desc}<br><span style="color:#5eead4;font-weight:700">🎬 PVFX: ${sk.pvfx} (Neo: ${sk.pvfxAnchor || 'center'})</span>`;
+          dexPreviewPlayer.play(sk.id, () => { dexAnimKey = 'idle'; });
+        };
+        allPvfxEl.appendChild(btn);
+      });
+    }
     dexPreviewPlayer.play(dexAnimKey, () => { dexAnimKey = 'idle'; });
   }
 
