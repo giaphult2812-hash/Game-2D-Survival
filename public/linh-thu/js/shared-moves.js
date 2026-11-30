@@ -225,5 +225,26 @@ export const MOVES_DB = {
     id: 'tsunami_wrath', name: 'Đại Hồng Thủy', type: 'THỦY', damageClass: 'SP_ATK', category: 'summon', power: 135,
     bodyAction: 'ultimate_burst', vfx: 'tsunami_pillar',
     desc: 'SP.ATK (Phép) • Triệu hồi: Tuyệt kỹ Lv.50 (Max), triệu hồi cột sóng thần cuốn trôi!'
+  },
+  // === CHIÊU HỆ PHI HÀNH / PHONG (#010 CHUỒN CHUỒN KIM) ===
+  quick_dash: {
+    id: 'quick_dash', name: 'Lao Tốc Độ', type: 'PHI HÀNH', damageClass: 'ATK', category: 'melee', power: 55,
+    bodyAction: 'dash_attack', vfx: 'wind_slash',
+    desc: 'ATK (Vật lý) • Áp sát: Lao với tốc độ ánh sáng chém gió qua đối thủ (Lv.5).'
+  },
+  wind_cutter: {
+    id: 'wind_cutter', name: 'Lưỡi Gió Bạc', type: 'PHI HÀNH', damageClass: 'SP_ATK', category: 'ranged', power: 75,
+    bodyAction: 'projectile_shoot', vfx: 'wind_slash',
+    desc: 'SP.ATK (Phép) • Bắn ra: Phóng lưỡi liềm gió bạc sắc bén từ xa (Lv.12).'
+  },
+  aerial_ace: {
+    id: 'aerial_ace', name: 'Phi Không Kích', type: 'PHI HÀNH', damageClass: 'ATK', category: 'melee', power: 90,
+    bodyAction: 'slash_attack', vfx: 'claw_slash',
+    desc: 'ATK (Vật lý) • Áp sát: Đòn không kích tốc độ cao không thể né (Lv.22).'
+  },
+  cyclone_tempest: {
+    id: 'cyclone_tempest', name: 'Cuồng Phong Bão Tố', type: 'PHI HÀNH', damageClass: 'SP_ATK', category: 'summon', power: 130,
+    bodyAction: 'ultimate_burst', vfx: 'cyclone_pillar',
+    desc: 'SP.ATK (Phép) • Triệu hồi: Tuyệt kỹ Lv.50 (Max), triệu hồi lốc xoáy bạc nghiền nát!'
   }
 };

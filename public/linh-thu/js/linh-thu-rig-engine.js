@@ -43,12 +43,28 @@ export const LOCOMOTION_ANIM_TEMPLATES = {
   },
   fly: {
     label: 'Bay lượn (Fly)',
-    fps: 13,
+    fps: 16,
     loop: true,
-    labels: Array.from({ length: 20 }, (_, i) => `${String(i + 1).padStart(2, '0')}. Vỗ cánh giữ độ cao • Lượn gió`),
+    labels: Array.from({ length: 20 }, (_, i) => {
+      const f = i + 1;
+      return f % 10 < 5
+        ? `${String(f).padStart(2, '0')}. Đập cánh xuống nâng thân bay cao`
+        : `${String(f).padStart(2, '0')}. Dang cánh vút lên đón luồng gió`;
+    }),
     sample(t) {
-      const s = Math.sin(t * Math.PI * 2);
-      return { dx: 0, dy: -18 + s * 14, scaleX: 1, scaleY: 1, rot: s * 0.06, limbSwing: Math.sin(t * Math.PI * 4) * 20, sproutBend: -s * 14, vfxPower: 0, impact: false };
+      const flap = Math.sin(t * Math.PI * 4); // 2 steady wingbeats per 20 frames
+      const lift = Math.cos(t * Math.PI * 4);
+      return {
+        dx: 0,
+        dy: -16 - lift * 2.5, // Steady, calm hover (whole body moves as a solid unit)
+        scaleX: 1,
+        scaleY: 1,
+        rot: 0,
+        limbSwing: 0,
+        wingFlap: flap,
+        sproutBend: 0,
+        vfxPower: 0, impact: false
+      };
     }
   }
 };
@@ -314,7 +330,12 @@ export class LinhThuRigPlayer {
           y += Math.abs(sproutBend) * 0.12 * w;
         }
         const sideDist = Math.abs(u - 0.5);
-        if (sideDist > 0.24 && v > 0.42 && v < 0.82) {
+        if (pose.wingFlap !== undefined && sideDist > 0.28 && v < 0.72) {
+          // Only outer wing tips flap; central body core stays 100% rigid & steady!
+          const w = Math.min(1, (sideDist - 0.28) / 0.22) * (1 - v * 0.25);
+          y += pose.wingFlap * w * 44;
+          x -= Math.abs(pose.wingFlap) * (u - 0.5) * w * 0.22 * S;
+        } else if (pose.wingFlap === undefined && sideDist > 0.24 && v > 0.42 && v < 0.82) {
           const w = Math.min(1, (sideDist - 0.24) / 0.22);
           y += limbSwing * w * (u < 0.5 ? -1 : 1) * 0.6;
         }
@@ -526,6 +547,19 @@ export class LinhThuRigPlayer {
       ctx.fillRect(tx - pW / 2, 0, pW, ty + 32); ctx.strokeRect(tx - pW / 2, 0, pW, ty + 32);
       ctx.fillStyle = '#e0f2fe'; ctx.fillRect(tx - pW * 0.25, 0, pW * 0.5, ty + 32);
       this.drawCelStarburst(ctx, tx, ty + 10, 78 * p, 12, '#38bdf8', '#082f49');
+    } else if (vfx === 'wind_slash') {
+      const pt = pose.projT !== undefined ? pose.projT : 1;
+      const bx = cx - 40 - (cx - 40 - tx) * pt;
+      ctx.save(); ctx.translate(bx, ty);
+      ctx.beginPath(); ctx.moveTo(-26, -30); ctx.quadraticCurveTo(22, 0, -26, 30); ctx.quadraticCurveTo(-4, 0, -26, -30);
+      ctx.closePath(); ctx.fillStyle = '#bae6fd'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+      ctx.restore();
+      if (pt > 0.8 || pose.projT === undefined) this.drawCelStarburst(ctx, tx, ty, 54 * p, 9, '#e0f2fe', '#0284c7');
+    } else if (vfx === 'cyclone_pillar') {
+      const pW = 84 * p;
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.85)'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 4;
+      ctx.fillRect(tx - pW / 2, 0, pW, ty + 32); ctx.strokeRect(tx - pW / 2, 0, pW, ty + 32);
+      this.drawCelStarburst(ctx, tx, ty + 10, 76 * p, 12, '#f0f9ff', '#0369a1');
     }
     ctx.restore();
   }

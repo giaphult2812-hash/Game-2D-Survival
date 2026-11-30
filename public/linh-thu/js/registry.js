@@ -220,5 +220,29 @@ export const LINH_THU_REGISTRY = [
       { moveId: 'tidal_horn', source: 'evolution', badge: 'Tiến hóa Lv.32' },
       { moveId: 'tsunami_wrath', source: 'level', badge: 'Lv.50 (Max)' }
     ]
+  },
+  {
+    id: '010_chuon_chuon_kim',
+    dexNumber: '#010',
+    name: 'Chuồn Chuồn Kim',
+    element: 'PHI HÀNH',
+    elementColor: '#7dd3fc',
+    maxLevel: 50,
+    evolveLevel: null,
+    evolutionLine: 'Linh thú Phi Hành tốc độ cực cao (Move + Fly • Max Lv.50)',
+    status: 'ready',
+    baseImage: '/linh-thu/010_chuon_chuon_kim/base.png?v=1',
+    locomotions: ['move', 'fly'],
+    stats: { hp: 74, atk: 88, def: 64, spAtk: 92, spDef: 72, spd: 126 },
+    learnset: [
+      { moveId: 'tackle_seed', source: 'level', badge: 'Lv.1' },
+      { moveId: 'roar_cry', source: 'level', badge: 'Lv.4' },
+      { moveId: 'quick_dash', source: 'level', badge: 'Lv.5' },
+      { moveId: 'wind_cutter', source: 'level', badge: 'Lv.12' },
+      { moveId: 'aerial_ace', source: 'level', badge: 'Lv.22' },
+      { moveId: 'cyclone_tempest', source: 'level', badge: 'Lv.50 (Max)' },
+      { moveId: 'solar_beam_tm', source: 'tm', badge: 'Đĩa TM12' },
+      { moveId: 'toxic_spore_tm', source: 'tm', badge: 'Đĩa TM06' }
+    ]
   }
 ];
