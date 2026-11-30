@@ -411,8 +411,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
             <div style="font-size:11px;color:#94a3b8;font-weight:700">2. KHO CHIÊU THỨC</div>
             <div id="ltDexFilters" style="display:flex;gap:4px;flex-wrap:wrap"></div>
             <div id="ltDexSkills" style="display:flex;flex-direction:column;gap:4px"></div>
-            <div id="ltDexDesc" style="font-size:11px;color:#94a3b8;min-height:16px"></div>
-            <div style="font-size:11px;color:#5eead4;font-weight:800;margin-top:4px;border-top:1px solid #24344d;padding-top:6px">3. KHO TEST TẤT CẢ HIỆU ỨNG PVFX</div>
+            <div id="ltDexDesc" style="font-size:11px;color:#94a3b8;min-height:16px;line-height:1.35;flex-shrink:0"></div>
+            <div style="font-size:11px;color:#5eead4;font-weight:800;margin-top:4px;border-top:1px solid #24344d;padding-top:6px;flex-shrink:0">3. KHO TEST TẤT CẢ HIỆU ỨNG PVFX</div>
             <div id="ltDexAllPvfx" style="display:flex;flex-direction:column;gap:4px"></div>
           </div>
         </div>
@@ -504,14 +504,15 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           const fainted = curHp <= 0;
           const isActive = (i === activePartyIdx && !fainted);
           const elCol = elemColors[sp.element] || '#94a3b8';
+          const imgUrl = sp.imgSrc || sp.image || sp.sprite || sp.icon || ('/linh-thu/' + p.speciesId + '/base.png');
           if (sidebarCollapsed) {
             html += `<div onclick="${fainted ? '' : 'window.LinhThuSystem.selectSidebarSlot(' + i + ')'}" title="${sp.name} Lv.${p.level} (${curHp}/${maxHp} HP)" style="width:40px;padding:4px;border-radius:9px;cursor:${fainted ? 'not-allowed' : 'pointer'};background:${isActive ? 'rgba(13,148,136,0.42)' : 'rgba(15,23,42,0.9)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};display:flex;flex-direction:column;align-items:center;gap:3px;">
-              <img src="${sp.imgSrc}" style="width:24px;height:24px;object-fit:contain;image-rendering:pixelated;${fainted ? 'filter:grayscale(1);opacity:0.55;' : ''}" />
+              <img src="${imgUrl}" style="width:26px;height:26px;object-fit:contain;image-rendering:pixelated;${fainted ? 'filter:grayscale(1);opacity:0.55;' : ''}" />
               <div style="width:100%;height:3px;background:#0f172a;border-radius:99px;overflow:hidden;"><div style="width:${hpPct}%;height:100%;background:${hpColor};"></div></div>
             </div>`;
           } else {
-            html += `<div onclick="${fainted ? '' : 'window.LinhThuSystem.selectSidebarSlot(' + i + ')'}" title="${sp.name} (${sp.element}) Lv.${p.level} · HP: ${curHp}/${maxHp}" style="width:148px;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:10px;cursor:${fainted ? 'not-allowed' : 'pointer'};background:${isActive ? 'rgba(13,148,136,0.38)' : 'rgba(15,23,42,0.9)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};box-shadow:${isActive ? '0 0 12px rgba(45,212,191,0.35)' : '0 3px 10px rgba(0,0,0,0.4)'};${fainted ? 'opacity:0.7;' : ''}">
-              <img src="${sp.imgSrc}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;${fainted ? 'filter:grayscale(1);' : ''}" />
+            html += `<div onclick="${fainted ? '' : 'window.LinhThuSystem.selectSidebarSlot(' + i + ')'}" title="${sp.name} (${sp.element || 'THỦY'}) Lv.${p.level} · HP: ${curHp}/${maxHp}" style="width:152px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;cursor:${fainted ? 'not-allowed' : 'pointer'};background:${isActive ? 'rgba(13,148,136,0.38)' : 'rgba(15,23,42,0.9)'};border:${isActive ? '1.5px solid #2dd4bf' : '1px solid rgba(148,163,184,0.28)'};box-shadow:${isActive ? '0 0 12px rgba(45,212,191,0.35)' : '0 3px 10px rgba(0,0,0,0.4)'};${fainted ? 'opacity:0.7;' : ''}">
+              <img src="${imgUrl}" style="width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;${fainted ? 'filter:grayscale(1);' : ''}" />
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#f8fafc;">
                   <span style="display:inline-flex;align-items:center;gap:4px;min-width:0;"><i style="width:6px;height:6px;border-radius:50%;background:${elCol};flex-shrink:0;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sp.name}</span></span>
