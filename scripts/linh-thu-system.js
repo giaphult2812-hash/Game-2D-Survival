@@ -621,23 +621,30 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           if (window._dexVfxTimer > 0) {
             window._dexVfxTimer = Math.max(0, window._dexVfxTimer - dt / 1000);
             const p = 1 - (window._dexVfxTimer / 0.55);
-            const col = window._dexVfxColor || '#2dd4bf';
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, 1 - p);
-            ctx.strokeStyle = col;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(c.width * 0.5, c.height * 0.55, 16 + p * 54, 0, Math.PI * 2);
-            ctx.stroke();
-            for (let k = 0; k < 6; k++) {
-              const ang = (Math.PI * 2 * k) / 6 + p * 2.2;
-              const r = 12 + p * 46;
-              ctx.fillStyle = col;
-              ctx.beginPath();
-              ctx.arc(c.width * 0.5 + Math.cos(ang) * r, c.height * 0.55 + Math.sin(ang) * r, 3.5 * (1 - p * 0.6), 0, Math.PI * 2);
-              ctx.fill();
+            if (!window._dexPvfxImg) {
+              window._dexPvfxImg = new Image();
+              window._dexPvfxImg.src = '/pvfx-foundry-thirteen-spritesheets/legacy/1.0.0/effects/arcane/arcane-orb-projectile/lit/grid/spritesheet.png';
             }
-            ctx.restore();
+            if (window._dexPvfxImg && window._dexPvfxImg.complete && window._dexPvfxImg.naturalWidth > 0) {
+              const cols = 4;
+              const fw = Math.floor(window._dexPvfxImg.naturalWidth / cols);
+              const fh = window._dexPvfxImg.naturalHeight;
+              const fIdx = Math.min(cols - 1, Math.floor(p * cols));
+              ctx.save();
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(window._dexPvfxImg, fIdx * fw, 0, fw, fh, c.width * 0.5 - 48, c.height * 0.55 - 48, 96, 96);
+              ctx.restore();
+            } else {
+              const col = window._dexVfxColor || '#2dd4bf';
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, 1 - p);
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.arc(c.width * 0.5, c.height * 0.55, 16 + p * 54, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
           }
           const def = dexPreviewPlayer.getAnimDef();
           document.getElementById('ltDexCaption').textContent = `${def.label} • ${(def.labels && def.labels[dexPreviewPlayer.frame]) || ''}`;
