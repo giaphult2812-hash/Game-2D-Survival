@@ -618,6 +618,27 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           const ctx = c.getContext('2d');
           ctx.clearRect(0, 0, c.width, c.height);
           dexPreviewPlayer.draw(ctx, c.width, c.height, dexFacing, document.getElementById('ltDexMesh').checked);
+          if (window._dexVfxTimer > 0) {
+            window._dexVfxTimer = Math.max(0, window._dexVfxTimer - dt / 1000);
+            const p = 1 - (window._dexVfxTimer / 0.55);
+            const col = window._dexVfxColor || '#2dd4bf';
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - p);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(c.width * 0.5, c.height * 0.55, 16 + p * 54, 0, Math.PI * 2);
+            ctx.stroke();
+            for (let k = 0; k < 6; k++) {
+              const ang = (Math.PI * 2 * k) / 6 + p * 2.2;
+              const r = 12 + p * 46;
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.arc(c.width * 0.5 + Math.cos(ang) * r, c.height * 0.55 + Math.sin(ang) * r, 3.5 * (1 - p * 0.6), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
           const def = dexPreviewPlayer.getAnimDef();
           document.getElementById('ltDexCaption').textContent = `${def.label} • ${(def.labels && def.labels[dexPreviewPlayer.frame]) || ''}`;
           Array.from(document.getElementById('ltDexTimeline').children).forEach((btn, idx) => {
@@ -1881,12 +1902,12 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     const aScale = 182 * (0.4 + 0.6 * battleState.allyAppearT);
     const allyInfo = battleState.allyRig.drawAt(ctx, 270, 372, aScale, 1, aAlpha);
 
-    // Active Move VFX
+    // Active Move VFX (pinned accurately to opponent center=242/320 so ground=294/372)
     if (battleState.activeMove) {
       if (battleState.activeVfxFrom === 'ally' && allyInfo) {
-        battleState.allyRig.drawStageVfx(ctx, battleState.activeMove, allyInfo.pose, allyInfo.t, 270 - allyInfo.pose.dx * 0.5, 270, 690, 215);
+        battleState.allyRig.drawStageVfx(ctx, battleState.activeMove, allyInfo.pose, allyInfo.t, 270, 320, 690, 242);
       } else if (battleState.activeVfxFrom === 'enemy' && enemyInfo) {
-        battleState.enemyRig.drawStageVfx(ctx, battleState.activeMove, enemyInfo.pose, enemyInfo.t, 690 + enemyInfo.pose.dx * 0.5, 215, 270, 270);
+        battleState.enemyRig.drawStageVfx(ctx, battleState.activeMove, enemyInfo.pose, enemyInfo.t, 690, 242, 270, 320);
       }
     }
 
