@@ -51,7 +51,7 @@
   </button>
   <button id="btnMobileHudInfo" type="button" title="Xem chỉ số nhân vật [I]" style="display:none;">📊 INFO</button>
   <div id="topRightHudBar" style="position:fixed;top:12px;right:12px;z-index:260;display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.22);box-shadow:0 6px 18px rgba(0,0,0,0.45);">
-    <button id="linhThuPartyBtn" type="button" onclick="if(window.LinhThuSystem && window.LinhThuSystem.openParty) window.LinhThuSystem.openParty();" title="Đội Hình Linh Thú [P]" style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid rgba(45,212,191,0.4);background:rgba(15,23,42,0.85);color:#5eead4;font-size:12px;font-weight:700;cursor:pointer;">
+    <button id="linhThuPartyBtn" type="button" onclick="openLinhThuPreviewOverlay()" title="Mở Preview Hoạt Ảnh Linh Thú" style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid rgba(45,212,191,0.4);background:rgba(15,23,42,0.85);color:#5eead4;font-size:12px;font-weight:700;cursor:pointer;">
       <span>🐾</span>
       <span>Linh Thú</span>
     </button>
@@ -807,5 +807,19 @@
   <script src="scripts/linh-thu-system.js?v=20261129_8"></script>
   <script src="scripts/mobile-controls.js"></script>
 
+  <div id="linhThuPreviewOverlay" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(5,8,17,0.92);align-items:center;justify-content:center;padding:20px;">
+    <div style="position:relative;width:94vw;height:90vh;background:#0f172a;border:1.5px solid rgba(45,212,191,0.55);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.9);">
+      <button type="button" onclick="document.getElementById('linhThuPreviewOverlay').style.display='none'" style="position:absolute;top:12px;right:14px;z-index:10;background:rgba(239,68,68,0.88);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">Đóng ✕</button>
+      <iframe id="linhThuPreviewFrame" src="" style="width:100%;height:100%;border:none;"></iframe>
+    </div>
+  </div>
+  <script>
+    function openLinhThuPreviewOverlay() {
+      const ov = document.getElementById('linhThuPreviewOverlay');
+      const fr = document.getElementById('linhThuPreviewFrame');
+      if (fr && !fr.getAttribute('src')) fr.setAttribute('src', '/linh-thu-preview.html');
+      if (ov) ov.style.display = 'flex';
+    }
+  </script>
 </body>
 </html>
