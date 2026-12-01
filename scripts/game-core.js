@@ -4780,6 +4780,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       };
     }
 
+    window.syncPlayerToCloud = syncPlayerToCloud;
+    window.savePlayerToStorage = savePlayerToStorage;
     function savePlayerToStorage(markPending = true, onlyIfDirty = false) {
       try {
         if (!currentPlayerProfile || !currentPlayerProfile.id) return false;
