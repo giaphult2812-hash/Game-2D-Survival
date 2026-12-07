@@ -107,7 +107,7 @@ export const CATEGORY_LABELS = {
 export const MOVES_DB = {
   tackle_seed: {
     id: 'tackle_seed', name: 'Lao Húc', type: 'THƯỜNG', damageClass: 'ATK', category: 'melee', power: 40,
-    bodyAction: 'dash_attack', vfx: 'impact_ring', pvfx: 'impacts/punch-hit', pvfxAnchor: 'center', pvfxScale: 2.9,
+    bodyAction: 'dash_attack', vfx: 'gif_vfx', pvfx: null, gifVfx: '/VFX_skills/lao_huc.gif', pvfxAnchor: 'center', pvfxScale: 2.9,
     desc: 'ATK (Vật lý) • Áp sát: Lấy đà lao thẳng húc đối thủ (Lv.1).'
   },
   roar_cry: {
