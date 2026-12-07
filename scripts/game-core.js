@@ -14608,7 +14608,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           const gx = (clickWorldPos && Number.isFinite(clickWorldPos.x)) ? clickWorldPos.x : (player.x + 8 + Math.cos(castAngle) * 52);
           const gy = (clickWorldPos && Number.isFinite(clickWorldPos.y)) ? clickWorldPos.y : (player.y + 8 + Math.sin(castAngle) * 52);
           const imgEl = document.createElement("img");
-          imgEl.src = "/VFX_skills/Ng%E1%BB%8Dc%20Tr%E1%BB%8Dng%20L%E1%BB%B1c.gif?t=" + Date.now();
+          imgEl.src = "/VFX_skills/spell_gravity.gif?t=" + Date.now();
           imgEl.style.cssText = "position:fixed;pointer-events:none;z-index:500;mix-blend-mode:screen;transform:translate(-50%,-50%);";
           document.body.appendChild(imgEl);
           const endMs = performance.now() + 1800;
