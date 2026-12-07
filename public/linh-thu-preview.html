@@ -597,5 +597,33 @@
     loadMonster('001_hat_lua');
     requestAnimationFrame(loop);
   </script>
+  <script>
+    (function () {
+      const GIF_MAP = {
+        seed_shot: '/VFX_skills/dan_hat_%20ng%E1%BB%8Dc.gif'
+      };
+      window.playPreviewGifVfx = function (moveId) {
+        const url = GIF_MAP[moveId];
+        if (!url) return;
+        const canvas = document.querySelector('canvas');
+        const host = canvas ? canvas.parentElement : document.body;
+        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        const img = document.createElement('img');
+        img.src = url + '?t=' + Date.now();
+        img.style.cssText = 'position:absolute;left:50%;top:50%;width:140px;height:140px;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none;z-index:50;';
+        host.appendChild(img);
+        setTimeout(() => { if (img.parentNode) img.parentNode.removeChild(img); }, 900);
+      };
+      document.addEventListener('click', (e) => {
+        const el = e.target && e.target.closest ? e.target.closest('button, [data-move-id]') : null;
+        if (!el) return;
+        const mid = el.getAttribute('data-move-id') || '';
+        const txt = el.textContent || '';
+        if (mid === 'seed_shot' || txt.includes('Đạn Hạt Ngọc') || txt.includes('seed_shot')) {
+          window.playPreviewGifVfx('seed_shot');
+        }
+      }, true);
+    })();
+  </script>
 </body>
 </html>
