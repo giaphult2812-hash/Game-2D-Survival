@@ -2148,9 +2148,13 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     });
   }
 
-  function playGifMoveVfx(gifUrl, isAlly) {
+  const MOVE_GIF_VFX = {
+    seed_shot: '/VFX_skills/dan_hat_%20ng%E1%BB%8Dc.gif'
+  };
+
+  function playGifMoveVfx(gifUrl, isAlly, targetCanvasId = 'ltBattleCanvas') {
     try {
-      const canvas = document.getElementById('ltBattleCanvas');
+      const canvas = document.getElementById(targetCanvasId);
       const host = canvas ? canvas.parentElement : null;
       if (!host) return;
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -2177,8 +2181,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     const attackerRig = isAlly ? battleState.allyRig : battleState.enemyRig;
     const attSp = getSpecies(attacker.speciesId);
     const defSp = getSpecies(defender.speciesId);
-    if (move && move.id === 'seed_shot') {
-      playGifMoveVfx('/VFX_skills/dan_hat_%20ng%E1%BB%8Dc.gif', isAlly);
+    if (move && MOVE_GIF_VFX[move.id]) {
+      playGifMoveVfx(MOVE_GIF_VFX[move.id], isAlly, 'ltBattleCanvas');
     }
 
     // Status pre-check (Paralyze / Sleep)
