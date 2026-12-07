@@ -2173,6 +2173,19 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     } catch (e) {}
   }
 
+  document.addEventListener('click', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('button, [data-move-id]') : null;
+    if (!el) return;
+    const mid = el.getAttribute('data-move-id') || '';
+    const txt = el.textContent || '';
+    if (mid === 'seed_shot' || txt.includes('Đạn Hạt Ngọc') || txt.includes('seed_shot')) {
+      const dv = document.getElementById('ltDexView');
+      if (dv && dv.style.display !== 'none') {
+        playGifMoveVfx(MOVE_GIF_VFX.seed_shot, true, 'ltDexCanvas');
+      }
+    }
+  }, true);
+
   function runAttack(attackerSide, move, onDone) {
     if (!battleState) return;
     const isAlly = attackerSide === 'ally';
