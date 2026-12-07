@@ -125,7 +125,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       tileset: "assets/Tileset/custom_tileset_v1.png?v=20261123_1",
       home_props_hd: "assets/Tileset/home_props_hd.png?v=20261123_5",
       forest_props_hd: "assets/Tileset/forest_props_hd.png?v=20261123_3",
-      lake_props_hd: "assets/Tileset/lake_props_hd.png?v=20261125_2"
+      lake_props_hd: "assets/Tileset/lake_props_hd.png?v=20261125_2",
+      lang_props_hd: "assets/Tileset/lang_props_hd.png?v=20261206_2"
     };
 
     const iconImageCache = new Map();
@@ -144,13 +145,14 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     let homeMapData = null;
     let forestMapData = null;
     let lakeMapData = null;
+    let villageMapData = null;
     let lakeLandGrid = null;
     const mapTilesetImages = {}; // Lưu trữ ảnh Tileset tải theo __tilesetRelPath
 
-    const mapWalkableGrids = { home: null, forest: null, lake: null };
-    const mapWalkableDims = { home: { w: 64, h: 64 }, forest: { w: 64, h: 64 }, lake: { w: 64, h: 64 } };
+    const mapWalkableGrids = { home: null, forest: null, lake: null, village: null };
+    const mapWalkableDims = { home: { w: 64, h: 64 }, forest: { w: 64, h: 64 }, lake: { w: 64, h: 64 }, village: { w: 64, h: 64 } };
     let lakePropsBlockedGrid = null;
-    const staticRenderPropsByMap = { home: [], forest: [], lake: [] };
+    const staticRenderPropsByMap = { home: [], forest: [], lake: [], village: [] };
 
     function buildWalkableGridForMap(mapId, mapObj) {
       if (!mapObj || !mapObj.layerInstances) return;
@@ -196,6 +198,12 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           for (let i = 0; i < total; i++) {
             if (pCsv[i] > 0) lakePropsBlockedGrid[i] = 1;
           }
+        }
+      } else if (mapId === "village") {
+        const blockedLayer = layers.find(l => l.__identifier === "Blocked");
+        const bCsv = blockedLayer && blockedLayer.intGridCsv;
+        for (let i = 0; i < total; i++) {
+          if (!bCsv || bCsv[i] === 0) grid[i] = 1;
         }
       }
 
@@ -268,6 +276,65 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
             list.push({ kind: "lake_prop", slot, px, py, ox, oy, dw, dh, sortY: slot === 2 ? py - 10 : py + 16, hasGlow: slot === 5 });
           }
         }
+      } else if (mapId === "village") {
+        const propsLayer = mapObj.layerInstances.find(l => l.__identifier === "Props");
+        if (propsLayer && propsLayer.autoLayerTiles) {
+          for (const tile of propsLayer.autoLayerTiles) {
+            const slot = Math.floor(tile.src[0] / TILE_SIZE);
+            const px = tile.px[0], py = tile.px[1];
+            if (slot === 4) {
+              // Cây thật có thể chặt & tái sinh như map Rừng
+              if (typeof villageHarvestables !== "undefined" && !villageHarvestables.some(t => t.originX === px && t.originY === py)) {
+                villageHarvestables.push({
+                  type: "tree",
+                  x: px,
+                  y: py,
+                  width: TILE_SIZE,
+                  height: TILE_SIZE,
+                  color: "green",
+                  lifetime: 0,
+                  hp: 2,
+                  stage: "tree",
+                  originX: px,
+                  originY: py
+                });
+              }
+              continue;
+            }
+            if (slot === 11) {
+              // Đá thật có thể đập bằng Cúp & tái sinh như map Rừng
+              if (typeof villageHarvestables !== "undefined" && !villageHarvestables.some(r => r.originX === px && r.originY === py)) {
+                villageHarvestables.push({
+                  type: "rock",
+                  x: px,
+                  y: py,
+                  width: TILE_SIZE,
+                  height: TILE_SIZE,
+                  color: "gray",
+                  lifetime: 0,
+                  rockType: Math.floor((px + py) % 3),
+                  originX: px,
+                  originY: py
+                });
+              }
+              continue;
+            }
+            let ox = -8, oy = -16, dw = 32, dh = 32, sortY = py + 14;
+            if (slot === 0 || slot === 1 || slot === 12 || slot === 13) { ox = -28; oy = -56; dw = 72; dh = 72; }
+            else if (slot === 2) { ox = -28; oy = -52; dw = 88; dh = 68; sortY = py + 12; }
+            else if (slot === 3) { ox = -11; oy = -22; dw = 38; dh = 38; }
+            else if (slot === 5) { ox = -6; oy = -14; dw = 28; dh = 30; }
+            else if (slot === 6) { ox = -12; oy = -28; dw = 40; dh = 44; }
+            else if (slot === 7) { ox = -6; oy = -10; dw = 28; dh = 26; }
+            else if (slot === 8) { ox = 0; oy = -14; dw = 32; dh = 30; }
+            else if (slot === 9) { ox = -8; oy = -12; dw = 32; dh = 26; }
+            else if (slot === 10) { ox = -6; oy = -12; dw = 28; dh = 28; }
+            else if (slot === 11) { ox = -7; oy = -12; dw = 30; dh = 28; }
+            else if (slot === 14) { ox = -10; oy = -28; dw = 52; dh = 48; }
+            else if (slot === 15) { ox = -10; oy = -18; dw = 36; dh = 32; }
+            list.push({ kind: "village_prop", slot, px, py, ox, oy, dw, dh, sortY, hasGlow: slot === 5 || slot === 2 || slot === 16 || slot === 17 });
+          }
+        }
       }
       staticRenderPropsByMap[mapId] = list;
     }
@@ -318,6 +385,10 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           }
           buildWalkableGridForMap("lake", mapObj);
           buildStaticRenderPropsForMap("lake", mapObj);
+        } else if (isForest === "village") {
+          villageMapData = mapObj;
+          buildWalkableGridForMap("village", mapObj);
+          buildStaticRenderPropsForMap("village", mapObj);
         } else if (isForest) {
           forestMapData = mapObj;
           buildWalkableGridForMap("forest", mapObj);
@@ -396,6 +467,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
 
       renderLayers.forEach((layer) => {
         if (mapName === "lake" && layer.__identifier === "Props") return; // Vật thể HD hồ vẽ ở renderables có Y-sorting
+        if (mapName === "village" && (layer.__identifier === "Props" || layer.__identifier === "Blocked")) return; // Vật thể HD làng vẽ ở renderables có Y-sorting
         const gridSize = layer.__gridSize || TILE_SIZE;
         let relPath = (layer.__tilesetRelPath || "").replace(/\\/g, "/");
         if (relPath.startsWith("../")) {
@@ -492,9 +564,9 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
 
     function drawMap(ctx, mapDataToDraw) {
       const mapName = mapDataToDraw
-        ? (mapDataToDraw === lakeMapData ? "lake" : (mapDataToDraw === forestMapData ? "forest" : (mapDataToDraw === homeMapData ? "home" : "custom")))
+        ? (mapDataToDraw === lakeMapData ? "lake" : (mapDataToDraw === villageMapData ? "village" : (mapDataToDraw === forestMapData ? "forest" : (mapDataToDraw === homeMapData ? "home" : "custom"))))
         : currentMap;
-      const activeMap = mapDataToDraw || (currentMap === "lake" ? lakeMapData : (currentMap === "forest" ? forestMapData : homeMapData));
+      const activeMap = mapDataToDraw || (currentMap === "lake" ? lakeMapData : (currentMap === "village" ? villageMapData : (currentMap === "forest" ? forestMapData : homeMapData)));
       if (!activeMap) return;
 
       const cached = getCachedMapCanvas(activeMap, mapName);
@@ -4230,6 +4302,9 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         if (typeof renderInventory === "function") renderInventory();
         if (typeof renderHotbar === "function") renderHotbar();
         if (typeof renderCampfireUI === "function") renderCampfireUI();
+        if (window.LinhThuSystem && typeof window.LinhThuSystem.importSaveData === "function") {
+          window.LinhThuSystem.importSaveData(data.linhThu || null);
+        }
         if (window.onMobileHotbarSelect && typeof isMobileMode === "function" && isMobileMode()) {
           window.onMobileHotbarSelect(activeHotbarIndex);
         }
@@ -4402,7 +4477,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           const sBadge = document.getElementById("accCloudBadge");
           if (sName) sName.textContent = `👤 ${currentPlayerProfile.name}`;
           if (sUser) sUser.textContent = `Tài khoản: @${currentPlayerProfile.username} • Lưu lúc: ${lastSavedTimeStr}`;
-          const mapLabel = (typeof currentMap !== "undefined" && currentMap === "forest") ? "🌲 Rừng" : ((typeof currentMap !== "undefined" && currentMap === "lake") ? "🌊 Hồ" : "🏠 Nhà");
+          const mapLabel = (typeof currentMap !== "undefined" && currentMap === "forest") ? "🌲 Rừng" : ((typeof currentMap !== "undefined" && currentMap === "lake") ? "🌊 Hồ" : ((typeof currentMap !== "undefined" && currentMap === "village") ? "🏡 Làng" : "🏠 Nhà"));
           if (sStats) sStats.textContent = `🪙 ${typeof playerGold !== "undefined" ? playerGold : 50} Xu • ${mapLabel}`;
           if (sBadge) {
             sBadge.textContent = fbDb ? "🟢 Đã nối Firebase Cloud" : "🟡 Lưu trên Thiết Bị";
@@ -4776,6 +4851,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         y: (typeof player !== "undefined" && Number.isFinite(player.y)) ? Math.round(player.y) : 268,
         placedObjects: exportPlacedStructures(),
         campfire: safeCampfire,
+        linhThu: (window.LinhThuSystem && typeof window.LinhThuSystem.exportSaveData === "function") ? window.LinhThuSystem.exportSaveData() : null,
         updatedAt: nowTs
       };
     }
@@ -4954,7 +5030,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
 
       const hungerStatus = "Bình thường";
 
-      const mapName = currentMap === "lake" ? "🏞️ Hồ" : (currentMap === "forest" ? "🌲 Rừng" : "🏠 Nhà");
+      const mapName = currentMap === "lake" ? "🏞️ Hồ" : (currentMap === "village" ? "🏡 Làng" : (currentMap === "forest" ? "🌲 Rừng" : "🏠 Nhà"));
       const woodSpeed = heldData && heldData.woodcuttingSpeed ? `x${heldData.woodcuttingSpeed}` : "x1.0 (Tay)";
       const mineSpeed = heldData && heldData.miningSpeed ? `x${heldData.miningSpeed}` : "x1.0 (Tay)";
 
@@ -12460,12 +12536,15 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     const TREE_GROW_TIME = 8.0;     // Cây con (gốc cây stump) mọc lên sau 8 giây thành cây hoàn chỉnh
     const pendingRespawns = [];
 
-    function scheduleObjectRespawn(type, color, isBoar = false, isChicken = false) {
+    function scheduleObjectRespawn(type, color, isBoar = false, isChicken = false, extra = null) {
       pendingRespawns.push({
         type: type,
         color: color,
         isBoar: isBoar,
         isChicken: isChicken,
+        mapId: extra && extra.mapId ? extra.mapId : "forest",
+        originX: extra ? extra.originX : undefined,
+        originY: extra ? extra.originY : undefined,
         timer: RESPAWN_DELAY
       });
     }
@@ -12484,16 +12563,48 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
               const newChicken = createChicken("chicken_" + Date.now(), forestHarvestables);
               forestMobs.push(newChicken);
             } else if (item.type === "tree") {
-              // TÁI SINH NGƯỢC: Cây mới xuất hiện dưới dạng GỐC CÂY (stump) trước
-              const newTree = generateRandomObject("tree", item.color, forestHarvestables);
-              newTree.stage = "stump";      // Bắt đầu là stump
-              newTree.hp = 1;               // Nếu người chơi chặt ngay thì mất luôn gốc
-              newTree.growTimer = TREE_GROW_TIME; // Đếm ngược 8 giây để lớn lên thành cây hoàn chỉnh
-              forestHarvestables.push(newTree);
+              if (item.mapId === "village" && typeof item.originX === "number") {
+                villageHarvestables.push({
+                  type: "tree",
+                  x: item.originX,
+                  y: item.originY,
+                  width: TILE_SIZE,
+                  height: TILE_SIZE,
+                  color: "green",
+                  lifetime: 0,
+                  hp: 1,
+                  stage: "stump",
+                  growTimer: TREE_GROW_TIME,
+                  originX: item.originX,
+                  originY: item.originY
+                });
+              } else {
+                // TÁI SINH NGƯỢC: Cây mới xuất hiện dưới dạng GỐC CÂY (stump) trước
+                const newTree = generateRandomObject("tree", item.color, forestHarvestables);
+                newTree.stage = "stump";      // Bắt đầu là stump
+                newTree.hp = 1;               // Nếu người chơi chặt ngay thì mất luôn gốc
+                newTree.growTimer = TREE_GROW_TIME; // Đếm ngược 8 giây để lớn lên thành cây hoàn chỉnh
+                forestHarvestables.push(newTree);
+              }
             } else {
               // Mỏ đá hoặc vật thể khác
-              const newObj = generateRandomObject(item.type, item.color, forestHarvestables);
-              forestHarvestables.push(newObj);
+              if (item.mapId === "village" && item.type === "rock" && typeof item.originX === "number") {
+                villageHarvestables.push({
+                  type: "rock",
+                  x: item.originX,
+                  y: item.originY,
+                  width: TILE_SIZE,
+                  height: TILE_SIZE,
+                  color: "gray",
+                  lifetime: 0,
+                  rockType: Math.floor((item.originX + item.originY) % 3),
+                  originX: item.originX,
+                  originY: item.originY
+                });
+              } else {
+                const newObj = generateRandomObject(item.type, item.color, forestHarvestables);
+                forestHarvestables.push(newObj);
+              }
             }
             pendingRespawns.splice(i, 1);
             updateStatsHUD();
@@ -12502,21 +12613,24 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       }
 
       // 2. Quá trình cây lớn lên từ Gốc cây (Stump -> Tree hoàn chỉnh một cách tự nhiên trong im lặng)
-      for (const obj of forestHarvestables) {
-        if (obj.type === "tree" && obj.stage === "stump" && obj.growTimer !== undefined) {
-          obj.growTimer -= deltaTime;
-          if (obj.growTimer <= 0) {
-            // Lớn lên thành cây hoàn chỉnh
-            obj.stage = "tree";
-            obj.hp = 2; // Khôi phục 2 nhát chặt
-            delete obj.growTimer;
+      for (const list of [forestHarvestables, villageHarvestables]) {
+        for (const obj of list) {
+          if (obj.type === "tree" && obj.stage === "stump" && obj.growTimer !== undefined) {
+            obj.growTimer -= deltaTime;
+            if (obj.growTimer <= 0) {
+              // Lớn lên thành cây hoàn chỉnh
+              obj.stage = "tree";
+              obj.hp = 2; // Khôi phục 2 nhát chặt
+              delete obj.growTimer;
+            }
           }
         }
       }
     }
 
-    // Tài nguyên ban đầu của Rừng: Ngẫu nhiên từ 5 đến 10 Cây và 5 đến 10 Mỏ Đá
+    // Tài nguyên ban đầu của Rừng & Làng
     const forestHarvestables = [];
+    const villageHarvestables = [];
     const initialTreeCount = Math.floor(Math.random() * 7) + 12; // 12 - 18 Cây cho map 1024x1024
     const initialRockCount = Math.floor(Math.random() * 7) + 12; // 12 - 18 Đá rêu cho map 1024x1024
 
@@ -13348,6 +13462,16 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         gridColor: "#86d686",
         borderColor: "#2e7d32",
         // CỔNG DỊCH CHUYỂN: Kích thước 16x16 pixel
+        portalToVillage: {
+          x: (MAP_SIZE - TILE_SIZE * 2) / 2, // 496 px (chính giữa cạnh trên map Home)
+          y: 12,
+          width: TILE_SIZE * 2,
+          height: TILE_SIZE,
+          color: "#fb923c",
+          label: "VỀ LÀNG",
+          targetMap: "village",
+          targetPlayerPos: { x: 504, y: MAP_SIZE - 56 }
+        },
         portal: {
           x: MAP_SIZE - 36,
           y: (MAP_SIZE - TILE_SIZE) / 2, // 504 px
@@ -13407,7 +13531,26 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           targetMap: "forest",
           targetPlayerPos: { x: MAP_SIZE - 64, y: (MAP_SIZE - TILE_SIZE) / 2 }
         },
-        harvestables: [],
+        harvestables: villageHarvestables,
+        mobs: []
+      },
+      village: {
+        id: "village",
+        name: "Làng (Village)",
+        color: "#65a30d",
+        gridColor: "#84cc16",
+        borderColor: "#d97706",
+        portal: {
+          x: (MAP_SIZE - TILE_SIZE * 2) / 2, // 496 px (chính giữa cạnh dưới map Làng)
+          y: MAP_SIZE - 26,
+          width: TILE_SIZE * 2,
+          height: TILE_SIZE,
+          color: "#facc15",
+          label: "VỀ NHÀ",
+          targetMap: "home",
+          targetPlayerPos: { x: 504, y: 40 }
+        },
+        harvestables: villageHarvestables,
         mobs: []
       }
     };
@@ -13425,7 +13568,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       const chickens = currentMobs.filter(m => m.type === "chicken").length;
 
       valMobCount.textContent = `${boars} Heo | ${chickens} Gà`;
-      if (currentMap === "forest") {
+      if (currentMap === "forest" || currentMap === "village") {
         valObjectCounts.textContent = `${trees} Cây | ${rocks} Đá`;
       } else {
         valObjectCounts.textContent = `0 Công trình`;
@@ -14371,7 +14514,11 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
           playImpactSound(false);
           spawnDeathPop(target.x + 8, target.y + 8, "#854d0e");
           triggerHitJuice(3, 40);
-          scheduleObjectRespawn(removedType, removedColor);
+          scheduleObjectRespawn(removedType, removedColor, false, false, {
+            mapId: currentMap,
+            originX: target.originX !== undefined ? target.originX : target.x,
+            originY: target.originY !== undefined ? target.originY : target.y
+          });
         }
       }
 
@@ -14457,6 +14604,32 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       if (spellId === "spell_gravity") {
         spawnMagicCastVfx(tipX, tipY, castAngle, "#a855f7", "#f0abfc", 10);
         castGravitySpell(castAngle, clickWorldPos, gemBonuses);
+        try {
+          const gx = (clickWorldPos && Number.isFinite(clickWorldPos.x)) ? clickWorldPos.x : (player.x + 8 + Math.cos(castAngle) * 52);
+          const gy = (clickWorldPos && Number.isFinite(clickWorldPos.y)) ? clickWorldPos.y : (player.y + 8 + Math.sin(castAngle) * 52);
+          const imgEl = document.createElement("img");
+          imgEl.src = "/VFX_skills/Ng%E1%BB%8Dc%20Tr%E1%BB%8Dng%20L%E1%BB%B1c.gif?t=" + Date.now();
+          imgEl.style.cssText = "position:fixed;pointer-events:none;z-index:180;mix-blend-mode:screen;transform:translate(-50%,-50%);";
+          document.body.appendChild(imgEl);
+          const endMs = performance.now() + 1800;
+          const tickGif = () => {
+            if (!imgEl.parentNode || performance.now() > endMs) {
+              if (imgEl.parentNode) imgEl.parentNode.removeChild(imgEl);
+              return;
+            }
+            const zoom = typeof getCameraZoom === "function" ? getCameraZoom() : 2.5;
+            const rect = canvas.getBoundingClientRect();
+            const sx = rect.left + (gx - camera.x) * zoom;
+            const sy = rect.top + (gy - camera.y) * zoom;
+            const sz = 68 * zoom;
+            imgEl.style.left = sx + "px";
+            imgEl.style.top = sy + "px";
+            imgEl.style.width = sz + "px";
+            imgEl.style.height = sz + "px";
+            requestAnimationFrame(tickGif);
+          };
+          requestAnimationFrame(tickGif);
+        } catch (e) {}
         playSpellCastSound("spell_gravity");
         return;
       }
@@ -15430,12 +15603,19 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         }
       }
 
-      // 2. Va chạm với Lửa Trại ở bản đồ Nhà
+      // 2. Va chạm với Lửa Trại ở bản đồ Nhà & 2 Trụ Đá Cổng Làng ở bản đồ Làng
       if (currentMap === "home") {
         const cx = HOME_CAMPFIRE.x - 7;
         const cy = HOME_CAMPFIRE.y - 2;
         if (fx < cx + 14 && fx + fw > cx && fy < cy + 8 && fy + fh > cy) {
           return true;
+        }
+      } else if (currentMap === "village") {
+        // Hai trụ đá Cổng Làng (left: x=468..492, right: x=532..556, y=868..912); ở giữa (492..532) đi qua thoải mái
+        if (fy < 912 && fy + fh > 868) {
+          if ((fx < 492 && fx + fw > 468) || (fx < 556 && fx + fw > 532)) {
+            return true;
+          }
         }
       }
 
@@ -16426,6 +16606,12 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       }
 
       // Cổng dịch chuyển (kèm cooldown chống loop dịch chuyển)
+      if (currentMap === "home" && mapConfigs.home.portalToVillage && portalCooldown <= 0 && checkAABB(player, mapConfigs.home.portalToVillage)) {
+        portalCooldown = 1.0;
+        const pv = mapConfigs.home.portalToVillage;
+        loadMap(pv.targetMap, pv.targetPlayerPos);
+        return;
+      }
       if (currentMap === "forest" && mapConfigs.forest.portalToLake && portalCooldown <= 0 && checkAABB(player, mapConfigs.forest.portalToLake)) {
         portalCooldown = 1.0;
         const p2 = mapConfigs.forest.portalToLake;
@@ -16601,6 +16787,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         ctx.fillStyle = "#2068ac";
         ctx.fillRect(Math.max(0, camDrawX - 2), Math.max(0, camDrawY - 2), viewW + 4, viewH + 4);
         drawMap(ctx, lakeMapData);
+      } else if (currentMap === "village" && villageMapData) {
+        drawMap(ctx, villageMapData);
       } else if (images.grass && images.grass.complete && images.grass.naturalWidth > 0) {
         const grassSrcX = currentMap === "home" ? 0 : 16;
         const startGX = Math.max(0, Math.floor(camDrawX / TILE_SIZE) * TILE_SIZE);
@@ -16675,6 +16863,23 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
 
       // --- VẼ CỔNG DỊCH CHUYỂN 16x16 (Yêu cầu 1) ---
+      if (currentMap === "home" && mapConfigs.home.portalToVillage) {
+        const pv = mapConfigs.home.portalToVillage;
+        ctx.save();
+        ctx.fillStyle = "rgba(251, 146, 60, 0.35)";
+        ctx.fillRect(pv.x, pv.y, pv.width, pv.height);
+        ctx.strokeStyle = "#fb923c";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(pv.x, pv.y, pv.width, pv.height);
+        ctx.font = "bold 7px monospace";
+        ctx.fillStyle = "#ffedd5";
+        ctx.strokeStyle = "rgba(0,0,0,0.85)";
+        ctx.lineWidth = 2;
+        ctx.textAlign = "center";
+        ctx.strokeText("[" + pv.label + "]", pv.x + pv.width / 2, pv.y + pv.height + 9);
+        ctx.fillText("[" + pv.label + "]", pv.x + pv.width / 2, pv.y + pv.height + 9);
+        ctx.restore();
+      }
       if (currentMap === "forest" && mapConfigs.forest.portalToLake) {
         const p2 = mapConfigs.forest.portalToLake;
         ctx.save();
@@ -16769,10 +16974,12 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         const hPropImg = images.home_props_hd;
         const fPropImg = images.forest_props_hd;
         const lPropImg = images.lake_props_hd;
+        const vPropImg = images.lang_props_hd;
         const hasTree = treeImg && treeImg.complete && treeImg.naturalWidth > 0;
         const hasHProp = hPropImg && hPropImg.complete && hPropImg.naturalWidth > 0;
         const hasFProp = fPropImg && fPropImg.complete && fPropImg.naturalWidth > 0;
         const hasLProp = lPropImg && lPropImg.complete && lPropImg.naturalWidth > 0;
+        const hasVProp = vPropImg && vPropImg.complete && vPropImg.naturalWidth > 0;
 
         for (let i = 0; i < staticProps.length; i++) {
           const p = staticProps[i];
@@ -16837,6 +17044,19 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
                 } else {
                   ctx.drawImage(lPropImg, p.slot * 64, 0, 64, 64, p.px + p.ox, p.py + p.oy, p.dw, p.dh);
                 }
+              }
+            });
+          } else if (p.kind === "village_prop") {
+            if (!hasVProp) continue;
+            renderables.push({
+              sortY: p.sortY,
+              draw: () => {
+                if (p.hasGlow) {
+                  const pulse = 0.88 + 0.12 * Math.sin(nowMs * 0.006 + p.px);
+                  const r = (p.slot === 2 ? 26 : 19) * pulse;
+                  ctx.drawImage(getGlowSprite("amber"), p.px + 8 - r, p.py + 2 - r, r * 2, r * 2);
+                }
+                ctx.drawImage(vPropImg, p.slot * 128, 0, 128, 128, p.px + p.ox, p.py + p.oy, p.dw, p.dh);
               }
             });
           }
@@ -18609,7 +18829,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       mctx.restore();
 
       // 8. Đồng bộ tiêu đề khu vực & tọa độ gọn trong overlay
-      const nextTitle = currentMap === "lake" ? "🏞️ HỒ" : (currentMap === "forest" ? "🌲 RỪNG" : "🏠 NHÀ");
+      const nextTitle = currentMap === "lake" ? "🏞️ HỒ" : (currentMap === "village" ? "🏡 LÀNG" : (currentMap === "forest" ? "🌲 RỪNG" : "🏠 NHÀ"));
       if (minimapTitleEl && nextTitle !== lastMinimapTitle) {
         minimapTitleEl.textContent = nextTitle;
         lastMinimapTitle = nextTitle;
@@ -18683,7 +18903,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       await Promise.all([
         loadMapData("assets/maps/map_home.json?v=20261128_1", false),
         loadMapData("assets/maps/map_rung.json?v=20261128_1", true),
-        loadMapData("assets/maps/map_ho.json?v=20261128_1", "lake")
+        loadMapData("assets/maps/map_ho.json?v=20261128_1", "lake"),
+        loadMapData("assets/maps/map_lang.json?v=20261206_2", "village")
       ]);
       repositionForestEntities();
       initTallGrassPatches();
