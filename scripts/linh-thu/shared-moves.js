@@ -122,7 +122,7 @@ export const MOVES_DB = {
   },
   seed_shot: {
     id: 'seed_shot', name: 'Đạn Hạt Ngọc', type: 'THẢO', damageClass: 'SP_ATK', category: 'ranged', power: 65,
-    bodyAction: 'projectile_shoot', vfx: 'gif_vfx', pvfx: null, gifVfx: '/VFX_skills/dan_hat_%20ng%E1%BB%8Dc.gif', pvfxAnchor: 'center', pvfxScale: 2.9,
+    bodyAction: 'projectile_shoot', vfx: 'gif_vfx', pvfx: null, gifVfx: '/VFX_skills/dan_hat_ngoc.gif', pvfxAnchor: 'center', pvfxScale: 2.9,
     desc: 'SP.ATK (Phép) • Bắn ra: Phóng liên hoàn chùm đạn hạt năng lượng từ xa (Lv.12).'
   },
   scratch_claw: {

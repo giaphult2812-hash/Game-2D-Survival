@@ -2149,7 +2149,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
   }
 
   const MOVE_GIF_VFX = {
-    seed_shot: '/VFX_skills/dan_hat_%20ng%E1%BB%8Dc.gif'
+    seed_shot: '/VFX_skills/dan_hat_ngoc.gif'
   };
 
   function playGifMoveVfx(gifUrl, isAlly, targetCanvasId = 'ltBattleCanvas') {
