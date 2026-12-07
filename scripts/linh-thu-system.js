@@ -2149,7 +2149,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
   }
 
   const MOVE_GIF_VFX = {
-    seed_shot: '/VFX_skills/dan_hat_ngoc.gif'
+    seed_shot: '/VFX_skills/dan_hat_ngoc.gif',
+    tackle_seed: '/VFX_skills/lao_huc.gif'
   };
 
   function playGifMoveVfx(gifUrl, isAlly, targetCanvasId = 'ltBattleCanvas') {
@@ -2182,6 +2183,8 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     const txt = el.textContent || '';
     if (mid === 'seed_shot' || (txt.includes('Đạn Hạt Ngọc') && txt.length < 220)) {
       playGifMoveVfx(MOVE_GIF_VFX.seed_shot, true, 'ltDexCanvas');
+    } else if (mid === 'tackle_seed' || (txt.includes('Lao Húc') && txt.length < 220)) {
+      playGifMoveVfx(MOVE_GIF_VFX.tackle_seed, true, 'ltDexCanvas');
     }
   }, true);
 
