@@ -4228,6 +4228,16 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         if (Array.isArray(data.inventory)) {
           for (let i = 0; i < 36; i++) playerInventory[i] = data.inventory[i] || null;
         }
+        // Đảm bảo người chơi luôn có Đũa Phép nếu bị mất ngoài ý muốn
+        if (!playerInventory.some(it => it && it.id === "magic_wand")) {
+          const emptyIdx = playerInventory.findIndex(it => !it);
+          const targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
+          playerInventory[targetIdx] = {
+            id: "magic_wand", name: "Đũa Phép", quantity: 1,
+            durability: 200, maxDurability: 200,
+            wandData: { slots: ["spell_gravity", "spell_wood", "spell_timestop"], gemSlots: [null, null, null] }
+          };
+        }
         if (Array.isArray(data.equipment)) {
           for (let i = 0; i < 4; i++) playerEquipment[i] = data.equipment[i] || null;
         }
