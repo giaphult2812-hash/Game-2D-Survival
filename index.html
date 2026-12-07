@@ -796,15 +796,28 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="scripts/firebase-config.js"></script>
+  <script src="scripts/vendor/spine-webgl.js"></script>
   <script type="module">
-    import { LINH_THU_REGISTRY } from './scripts/linh-thu/registry.js';
-    import { MOVES_DB, CATEGORY_LABELS } from './scripts/linh-thu/shared-moves.js';
+    import { LINH_THU_REGISTRY } from './scripts/linh-thu/registry.js?v=20261204_3';
+    import { MOVES_DB, CATEGORY_LABELS } from './scripts/linh-thu/shared-moves.js?v=20261202_1';
     import { LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES, getShinyCanvas, getShadowCanvas } from './scripts/linh-thu/linh-thu-rig-engine.js';
-    window.LinhThuData = { LINH_THU_REGISTRY, MOVES_DB, CATEGORY_LABELS, LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES, getShinyCanvas, getShadowCanvas };
+    import { ELEMENT_LIST, ELEMENT_COLORS, TYPE_CHART, getTypeEffectiveness } from './scripts/linh-thu/data/type-chart.js?v=20261201_8';
+    import { MOVE_META, STATUS_INFO } from './scripts/linh-thu/data/move-meta.js?v=20261202_1';
+    import { SEAL_TIERS, getSpeciesCatchInfo, calcPixelmonCatchStats } from './scripts/linh-thu/data/seal-tiers.js';
+    import { renderTypeChartView, selectChartType } from './scripts/linh-thu/ui/type-chart-ui.js?v=20261201_8';
+    import { renderSpineVfxBrowser, stopSpineVfxBrowser } from './scripts/linh-thu/ui/spine-vfx-browser.js';
+    import { renderSkillLibraryView } from './scripts/linh-thu/ui/skill-library-ui.js';
+    import { SpineVfxPlayer } from './scripts/linh-thu/engine/spine-vfx-player.js';
+    window.LinhThuData = {
+      LINH_THU_REGISTRY, MOVES_DB, CATEGORY_LABELS, LinhThuRigPlayer, LOCOMOTION_ANIM_TEMPLATES, getShinyCanvas, getShadowCanvas,
+      ELEMENT_LIST, ELEMENT_COLORS, TYPE_CHART, getTypeEffectiveness,
+      MOVE_META, STATUS_INFO, SEAL_TIERS, getSpeciesCatchInfo, calcPixelmonCatchStats,
+      renderTypeChartView, selectChartType, renderSpineVfxBrowser, stopSpineVfxBrowser, renderSkillLibraryView, SpineVfxPlayer
+    };
     window.dispatchEvent(new Event('linh-thu-data-ready'));
   </script>
-  <script src="scripts/game-core.js?v=20261129_5"></script>
-  <script src="scripts/linh-thu-system.js?v=20261129_8"></script>
+  <script src="scripts/game-core.js?v=20261207_1"></script>
+  <script src="scripts/linh-thu-system.js?v=20261207_4"></script>
   <script src="scripts/mobile-controls.js"></script>
 
   <div id="linhThuPreviewOverlay" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(5,8,17,0.92);align-items:center;justify-content:center;padding:20px;">
@@ -815,6 +828,10 @@
   </div>
   <script>
     function openLinhThuPreviewOverlay() {
+      if (window.LinhThuSystem && typeof window.LinhThuSystem.openModal === 'function') {
+        window.LinhThuSystem.openModal('dex');
+        return;
+      }
       const ov = document.getElementById('linhThuPreviewOverlay');
       const fr = document.getElementById('linhThuPreviewFrame');
       if (fr && !fr.getAttribute('src')) fr.setAttribute('src', '/linh-thu-preview.html');
