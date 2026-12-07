@@ -838,5 +838,30 @@
       if (ov) ov.style.display = 'flex';
     }
   </script>
+  <div id="vfxPreviewModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(5,8,17,0.88);align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif;">
+    <div style="background:#0f172a;border:1.5px solid rgba(45,212,191,0.55);border-radius:16px;padding:18px 22px;width:360px;max-width:92vw;color:#f8fafc;box-shadow:0 24px 60px rgba(0,0,0,0.9);text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span id="vfxPreviewTitle" style="font-size:14px;font-weight:800;color:#5eead4;">🎬 PREVIEW CHIÊU THỨC</span>
+        <button type="button" onclick="document.getElementById('vfxPreviewModal').style.display='none'" style="background:rgba(239,68,68,0.85);color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">Đóng ✕</button>
+      </div>
+      <div id="vfxPreviewStage" style="width:220px;height:220px;margin:0 auto 12px;border-radius:12px;background:#090d16;border:1px solid rgba(148,163,184,0.25);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+        <img id="vfxPreviewImg" src="" style="width:180px;height:180px;object-fit:contain;image-rendering:pixelated;" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button type="button" onclick="document.getElementById('vfxPreviewImg').src=document.getElementById('vfxPreviewImg').src.split('?')[0]+'?t='+Date.now()" style="background:#0d9488;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;">🔄 Phát lại</button>
+        <button type="button" onclick="const s=document.getElementById('vfxPreviewStage');s.style.background=(s.style.background==='rgb(248, 250, 252)'?'#090d16':'#f8fafc')" style="background:#334155;color:#f8fafc;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;">🌓 Đổi nền</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    window.openVfxPreviewModal = function (gifUrl, title) {
+      const m = document.getElementById('vfxPreviewModal');
+      const img = document.getElementById('vfxPreviewImg');
+      const t = document.getElementById('vfxPreviewTitle');
+      if (t) t.textContent = '🎬 ' + (title || 'PREVIEW CHIÊU THỨC');
+      if (img) img.src = gifUrl + '?t=' + Date.now();
+      if (m) m.style.display = 'flex';
+    };
+  </script>
 </body>
 </html>
