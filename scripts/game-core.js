@@ -2377,6 +2377,33 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         const aClick = Math.atan2(clickWorldPos.y - pCy, clickWorldPos.x - pCx);
         tx = pCx + Math.cos(aClick) * clamped;
         ty = pCy + Math.sin(aClick) * clamped;
+        try {
+        const imgEl = document.createElement("img");
+        imgEl.src = "/VFX_skills/spell_gravity.gif?t=" + Date.now();
+        imgEl.style.cssText = "position:fixed;pointer-events:none;z-index:500;mix-blend-mode:screen;transform:translate(-50%,-50%);transition:opacity 0.25s ease-out;";
+        document.body.appendChild(imgEl);
+        const startMs = performance.now();
+        const durMs = 1650;
+        const tickGif = () => {
+          const elapsed = performance.now() - startMs;
+          if (!imgEl.parentNode || elapsed > durMs) {
+            if (imgEl.parentNode) imgEl.parentNode.removeChild(imgEl);
+            return;
+          }
+          if (elapsed > durMs - 260) imgEl.style.opacity = "0";
+          const zoom = typeof getCameraZoom === "function" ? getCameraZoom() : 2.5;
+          const rect = canvas.getBoundingClientRect();
+          const sx = rect.left + (tx - camera.x) * zoom;
+          const sy = rect.top + (ty - camera.y) * zoom;
+          const sz = 72 * zoom;
+          imgEl.style.left = sx + "px";
+          imgEl.style.top = sy + "px";
+          imgEl.style.width = sz + "px";
+          imgEl.style.height = sz + "px";
+          requestAnimationFrame(tickGif);
+        };
+        requestAnimationFrame(tickGif);
+      } catch (e) {}
         // Bắt dính quái gần điểm click
         let bestDist = 26;
         for (const mob of currentMobs) {
