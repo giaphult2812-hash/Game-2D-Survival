@@ -127,7 +127,7 @@ export const MOVES_DB = {
   },
   scratch_claw: {
     id: 'scratch_claw', name: 'Trảo Xé Gió', type: 'THƯỜNG', damageClass: 'ATK', category: 'melee', power: 70,
-    bodyAction: 'slash_attack', vfx: 'claw_slash', pvfx: 'melee/shadow-claw', pvfxAnchor: 'center', pvfxScale: 2.9,
+    bodyAction: 'slash_attack', vfx: 'none', pvfx: 'custom/scratch_claw', pvfxAnchor: 'center', pvfxScale: 2.1, pvfxStart: 0.14, pvfxEnd: 0.90, pvfxImpactT: 0.56,
     desc: 'ATK (Vật lý) • Áp sát: Chiêu tiến hóa Lv.16, tung 2 vệt trảo sắc lẹm.'
   },
   leaf_blade: {
