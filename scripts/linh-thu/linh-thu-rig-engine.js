@@ -3,9 +3,9 @@
  * - Zero hard-cut seams via continuous 10x10 textured triangle mesh
  * - Renders a Target Dummy on stage during skill previews so Melee, Ranged, Status & Summon moves look visceral and clear!
  */
-import { BODY_ACTIONS, MOVES_DB } from './shared-moves.js?v=20261208_5';
+import { BODY_ACTIONS, MOVES_DB } from './shared-moves.js?v=20261208_6';
 import { PVFX_ATLAS } from './pvfx-atlas.js?v=20261208_3';
-import { drawEnhancedPvfx, drawHitImpactFx } from './engine/pvfx-enhancer.js?v=20261208_4';
+import { drawEnhancedPvfx, drawHitImpactFx } from './engine/pvfx-enhancer.js?v=20261208_6';
 
 const pvfxImgCache = {};
 function getPvfxImage(key) {

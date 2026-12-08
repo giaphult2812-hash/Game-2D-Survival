@@ -2211,49 +2211,65 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       const burnPenalty = attacker.status === 'burn' && move.damageClass === 'ATK' ? 0.75 : 1.0;
       const raw = ((((2 * attacker.level) / 5 + 2) * move.power * (atkStat / Math.max(1, defStat))) / 32 + 3) * stab * eff * (isCrit ? 1.5 : 1.0) * burnPenalty;
       const dmg = Math.max(4, Math.round(raw));
-      defender.hp = Math.max(0, defender.hp - dmg);
-
-      if (isAlly) {
-        battleState.enemyFlash = isCrit ? 0.62 : 0.36;
-        battleState.enemyKnockback = isCrit ? 24 : 10;
-      } else {
-        battleState.allyFlash = isCrit ? 0.62 : 0.36;
-        battleState.allyKnockback = isCrit ? -24 : -10;
-      }
-      battleState.shake = isCrit ? 16 : (eff >= 2 ? 9 : 4);
-      battleState.hitFx = {
-        x: isAlly ? 720 : 240,
-        y: 310,
-        isCrit,
-        eff,
-        timer: isCrit ? 0.72 : 0.45,
-        duration: isCrit ? 0.72 : 0.45
-      };
+      const isCustomFx = !!(move.pvfx && String(move.pvfx).startsWith('custom/'));
+      const impactDelayMs = isCustomFx ? 520 : 380;
 
       msg += ' Gây ' + dmg + ' sát thương!';
       if (isCrit) msg += ' 💥 CHÍ MẠNG!';
       if (eff >= 1.5) msg += ' 🌟 Hiệu quả gấp bội!';
       else if (eff < 1) msg += ' 🛡️ Không hiệu quả lắm...';
 
-      battleState.popup = {
-        text: '-' + dmg + (!isCrit && eff >= 2 ? ' ×2!' : (!isCrit && eff < 1 ? ' ×0.5' : '')),
-        badge: isCrit ? '💥 CHÍ MẠNG!' : (eff >= 2 ? 'HIỆU QUẢ ×2' : ''),
-        x: isAlly ? 720 : 240,
-        y: 228,
-        color: isCrit ? '#fb7185' : eff >= 2 ? '#fde047' : (eff < 1 ? '#cbd5e1' : '#fbbf24'),
-        isCrit,
-        timer: isCrit ? 1.25 : 0.95,
-        maxTimer: isCrit ? 1.25 : 0.95
-      };
+      setBattleLog((isAlly ? '🔥 ' : '⚡ ') + attSp.name + ' đang tung chiêu ' + move.name + '...');
+
+      setTimeout(() => {
+        if (!battleState) return;
+        defender.hp = Math.max(0, defender.hp - dmg);
+
+        if (isAlly) {
+          battleState.enemyFlash = isCrit ? 0.62 : 0.36;
+          battleState.enemyKnockback = isCrit ? 24 : 10;
+        } else {
+          battleState.allyFlash = isCrit ? 0.62 : 0.36;
+          battleState.allyKnockback = isCrit ? -24 : -10;
+        }
+        battleState.shake = isCrit ? 16 : (eff >= 2 ? 9 : 4);
+        if (!isCustomFx) {
+          battleState.hitFx = {
+            x: isAlly ? 720 : 240,
+            y: 310,
+            isCrit,
+            eff,
+            timer: isCrit ? 0.72 : 0.45,
+            duration: isCrit ? 0.72 : 0.45
+          };
+        }
+
+        let finalMsg = msg;
+        if (defender.hp > 0 && !defender.status && meta.statusEffect && Math.random() < (meta.statusChance || 0.3)) {
+          defender.status = meta.statusEffect;
+          finalMsg += ' [' + (STATUS_INFO[meta.statusEffect]?.label || meta.statusEffect) + ']';
+        }
+        setBattleLog(finalMsg);
+
+        battleState.popup = {
+          text: '-' + dmg + (!isCrit && eff >= 2 ? ' ×2!' : (!isCrit && eff < 1 ? ' ×0.5' : '')),
+          badge: isCrit ? '💥 CHÍ MẠNG!' : (eff >= 2 ? 'HIỆU QUẢ ×2' : ''),
+          x: isAlly ? 720 : 240,
+          y: 228,
+          color: isCrit ? '#fb7185' : eff >= 2 ? '#fde047' : (eff < 1 ? '#cbd5e1' : '#fbbf24'),
+          isCrit,
+          timer: isCrit ? 1.25 : 0.95,
+          maxTimer: isCrit ? 1.25 : 0.95
+        };
+      }, impactDelayMs);
+    } else {
+      if (defender.hp > 0 && !defender.status && meta.statusEffect && Math.random() < (meta.statusChance || 0.3)) {
+        defender.status = meta.statusEffect;
+        msg += ' [' + (STATUS_INFO[meta.statusEffect]?.label || meta.statusEffect) + ']';
+      }
+      setBattleLog(msg);
     }
 
-    // Secondary status application
-    if (defender.hp > 0 && !defender.status && meta.statusEffect && Math.random() < (meta.statusChance || 0.3)) {
-      defender.status = meta.statusEffect;
-      msg += ' [' + (STATUS_INFO[meta.statusEffect]?.label || meta.statusEffect) + ']';
-    }
-
-    setBattleLog(msg);
     attackerRig.play(move.id, () => {
       if (!battleState) return;
       battleState.activeMove = null;
