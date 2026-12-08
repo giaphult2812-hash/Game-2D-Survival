@@ -3,7 +3,33 @@
  * - Zero hard-cut seams via continuous 10x10 textured triangle mesh
  * - Renders a Target Dummy on stage during skill previews so Melee, Ranged, Status & Summon moves look visceral and clear!
  */
-import { BODY_ACTIONS, MOVES_DB } from './shared-moves.js';
+import { BODY_ACTIONS, MOVES_DB } from './shared-moves.js?v=20261208_2';
+import { PVFX_ATLAS } from './pvfx-atlas.js?v=20261208_2';
+import { drawEnhancedPvfx, drawHitImpactFx } from './engine/pvfx-enhancer.js?v=20261208_2';
+
+const pvfxImgCache = {};
+function getPvfxImage(key) {
+  const entry = PVFX_ATLAS[key];
+  if (!entry) return null;
+  if (!pvfxImgCache[key]) {
+    const im = new Image();
+    im.src = entry.src;
+    if (typeof im.decode === 'function') im.decode().catch(() => {});
+    pvfxImgCache[key] = im;
+  }
+  return pvfxImgCache[key];
+}
+// Preload dần từng batch nhỏ khi trình duyệt rảnh để không gây lag lúc khởi động / vào trận
+if (typeof window !== 'undefined') {
+  const pvfxKeys = Object.keys(PVFX_ATLAS);
+  let idx = 0;
+  const trickle = () => {
+    const end = Math.min(idx + 3, pvfxKeys.length);
+    for (; idx < end; idx++) getPvfxImage(pvfxKeys[idx]);
+    if (idx < pvfxKeys.length) setTimeout(trickle, 220);
+  };
+  setTimeout(trickle, 1500);
+}
 
 export const LOCOMOTION_ANIM_TEMPLATES = {
   move: {
@@ -83,10 +109,10 @@ export const IDLE_TEMPLATE = {
   sample(t) {
     const s = Math.sin(t * Math.PI * 2);
     return {
-      dx: 0, dy: s * 2.5,
-      scaleX: 1 - s * 0.022, scaleY: 1 + s * 0.028,
-      rot: s * 0.02, limbSwing: s * 7,
-      sproutBend: Math.sin(t * Math.PI * 2 + 0.6) * 14,
+      dx: 0, dy: 0,
+      scaleX: 1 - s * 0.014, scaleY: 1 + s * 0.018,
+      rot: s * 0.008, limbSwing: s * 3.0,
+      sproutBend: Math.sin(t * Math.PI * 2 + 0.6) * 3.5,
       vfxPower: 0, impact: false
     };
   }
@@ -260,9 +286,19 @@ export class LinhThuRigPlayer {
     this.onComplete = onComplete;
   }
 
+  getContinuousT() {
+    const anim = this.getAnimDef();
+    const baseFps = this.customFps || anim.fps || 12;
+    const fps = this.isSkillMode() && !this.customFps ? Math.min(baseFps, 10) : baseFps;
+    const dur = 1000 / fps;
+    const sub = Math.min(0.999, Math.max(0, this.timer / dur));
+    return Math.min(1, (this.frame + sub) / 20);
+  }
+
   update(dt) {
     const anim = this.getAnimDef();
-    const fps = this.customFps || anim.fps || 12;
+    const baseFps = this.customFps || anim.fps || 12;
+    const fps = this.isSkillMode() && !this.customFps ? Math.min(baseFps, 10) : baseFps;
     const dur = 1000 / fps;
     this.timer += dt;
     if (this.timer >= dur) {
@@ -373,7 +409,7 @@ export class LinhThuRigPlayer {
 
     const anim = this.getAnimDef();
     const move = anim.move || null;
-    const t = this.frame / 19;
+    const t = this.getContinuousT();
     const pose = anim.sample(t);
 
     const skillMode = Boolean(move);
@@ -433,8 +469,8 @@ export class LinhThuRigPlayer {
           const w = Math.min(1, (sideDist - 0.28) / 0.22) * (1 - v * 0.25);
           y += pose.wingFlap * w * 44;
           x -= Math.abs(pose.wingFlap) * (u - 0.5) * w * 0.22 * S;
-        } else if (pose.wingFlap === undefined && sideDist > 0.24 && v > 0.42 && v < 0.82) {
-          const w = Math.min(1, (sideDist - 0.24) / 0.22);
+        } else if (pose.wingFlap === undefined && sideDist > 0.24 && v > 0.35 && v < 0.90) {
+          const w = Math.min(1, (sideDist - 0.24) / 0.22) * Math.sin(((v - 0.35) / 0.55) * Math.PI);
           y += limbSwing * w * (u < 0.5 ? -1 : 1) * 0.6;
         }
         row.push({ x, y, u: u * S, v: v * S });
@@ -459,9 +495,9 @@ export class LinhThuRigPlayer {
       drawVariantAura(ctx, this.variant, casterBaseX + pose.dx, casterBaseY - (skillMode ? 75 : 105), skillMode ? 85 : 115);
     }
 
-    // 4. High-Impact Stage VFX (positioned relative to Caster & Target Dummy!)
+    // 4. High-Impact Stage VFX (synced 1:1 with Battle Arena coordinates!)
     if (skillMode) {
-      this.drawStageVfx(ctx, move, pose, t, casterBaseX + pose.dx, casterBaseY - 110, targetX, targetY - 50);
+      this.drawStageVfx(ctx, move, pose, t, casterBaseX, casterBaseY - 52, targetX, targetY - 52);
     }
 
     ctx.restore();
@@ -486,7 +522,24 @@ export class LinhThuRigPlayer {
     ctx.restore();
   }
 
+  drawHitImpactFx(ctx, hitFx, W = 960, H = 470) {
+    drawHitImpactFx(ctx, hitFx, W, H);
+  }
+
   drawStageVfx(ctx, move, pose, t, cx, cy, tx, ty) {
+    if (move && move.spineVfx && typeof window !== 'undefined' && window.LinhThuData?.SpineVfxPlayer) {
+      return;
+    }
+    if (move && move.pvfx && PVFX_ATLAS[move.pvfx]) {
+      if (t < 0.04 || t > 0.98) return;
+      const entry = PVFX_ATLAS[move.pvfx];
+      const img = getPvfxImage(move.pvfx);
+      if (img && img.complete && img.naturalWidth > 0 && entry.frames.length > 0) {
+        drawEnhancedPvfx(ctx, move, entry, img, t, cx, cy, tx, ty);
+        return;
+      }
+    }
+
     const p = pose.vfxPower || 0;
     if (p <= 0.02) return;
     ctx.save();
@@ -696,7 +749,7 @@ export class LinhThuRigPlayer {
     if (!activeImg) return null;
 
     const anim = this.getAnimDef();
-    const t = this.frame / 19;
+    const t = this.getContinuousT();
     const pose = anim.sample(t);
     const scale = size / 512;
     const sproutBend = pose.sproutBend !== undefined ? pose.sproutBend : 0;
@@ -729,8 +782,8 @@ export class LinhThuRigPlayer {
           const w = Math.min(1, (sideDist - 0.28) / 0.22) * (1 - v * 0.25);
           y += pose.wingFlap * w * 44;
           x -= Math.abs(pose.wingFlap) * (u - 0.5) * w * 0.22 * S;
-        } else if (pose.wingFlap === undefined && sideDist > 0.24 && v > 0.42 && v < 0.82) {
-          const w = Math.min(1, (sideDist - 0.24) / 0.22);
+        } else if (pose.wingFlap === undefined && sideDist > 0.24 && v > 0.35 && v < 0.90) {
+          const w = Math.min(1, (sideDist - 0.24) / 0.22) * Math.sin(((v - 0.35) / 0.55) * Math.PI);
           y += limbSwing * w * (u < 0.5 ? -1 : 1) * 0.6;
         }
         row.push({ x, y, u: u * S, v: v * S });
