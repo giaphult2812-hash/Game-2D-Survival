@@ -2263,11 +2263,35 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
         };
       }, impactDelayMs);
     } else {
-      if (defender.hp > 0 && !defender.status && meta.statusEffect && Math.random() < (meta.statusChance || 0.3)) {
-        defender.status = meta.statusEffect;
-        msg += ' [' + (STATUS_INFO[meta.statusEffect]?.label || meta.statusEffect) + ']';
+      const statusDelayMs = (move && typeof move.pvfxImpactT === 'number') ? Math.round(move.pvfxImpactT * 1428) : 0;
+      if (statusDelayMs > 0) {
+        setBattleLog((isAlly ? '🔥 ' : '⚡ ') + attSp.name + ' đang tung chiêu ' + move.name + '...');
+        setTimeout(() => {
+          if (!battleState) return;
+          if (isAlly) battleState.enemyFlash = 0.28;
+          else battleState.allyFlash = 0.28;
+          battleState.shake = 5;
+          battleState.popup = {
+            text: move.id === 'roar_cry' ? '-ATK!' : (meta.statusEffect ? (STATUS_INFO[meta.statusEffect]?.label || 'HIỆU ỨNG!') : 'HIỆU ỨNG!'),
+            x: isAlly ? 720 : 240,
+            y: 228,
+            color: '#c084fc',
+            timer: 0.95,
+            maxTimer: 0.95
+          };
+          if (defender.hp > 0 && !defender.status && meta.statusEffect && Math.random() < (meta.statusChance || 0.3)) {
+            defender.status = meta.statusEffect;
+            msg += ' [' + (STATUS_INFO[meta.statusEffect]?.label || meta.statusEffect) + ']';
+          }
+          setBattleLog(msg);
+        }, statusDelayMs);
+      } else {
+        if (defender.hp > 0 && !defender.status && meta.statusEffect && Math.random() < (meta.statusChance || 0.3)) {
+          defender.status = meta.statusEffect;
+          msg += ' [' + (STATUS_INFO[meta.statusEffect]?.label || meta.statusEffect) + ']';
+        }
+        setBattleLog(msg);
       }
-      setBattleLog(msg);
     }
 
     attackerRig.play(move.id, () => {
