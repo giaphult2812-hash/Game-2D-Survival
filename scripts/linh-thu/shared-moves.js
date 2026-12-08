@@ -112,7 +112,7 @@ export const MOVES_DB = {
   },
   roar_cry: {
     id: 'roar_cry', name: 'Gầm Vang', type: 'THƯỜNG', damageClass: 'STATUS', category: 'status', power: 0,
-    bodyAction: 'cast_roar', vfx: 'roar_waves', pvfx: 'wind/sonic-boom', pvfxAnchor: 'mid', pvfxScale: 2.5,
+    bodyAction: 'cast_roar', vfx: 'none', pvfx: 'custom/roar_cry', pvfxAnchor: 'center', pvfxScale: 2.3, pvfxStart: 0.14, pvfxEnd: 0.88, pvfxImpactT: 0.56,
     desc: 'STATUS (Hiệu ứng): Phát sóng âm uy hiếp giảm ATK đối thủ (Lv.4).'
   },
   vine_whip: {
