@@ -57,6 +57,13 @@ def clean_white_bg_smooth(rgba):
                     visited[ny][nx] = True
                     q.append((nx, ny))
 
+    # Xóa thêm các túi nền trắng bị kẹt bên trong các vòng tròn khép kín (như vòng sóng âm Gầm Vang)
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a > 0 and r >= 240 and g >= 240 and b >= 240 and (max(r, g, b) - min(r, g, b)) <= 16:
+                px[x, y] = (0, 0, 0, 0)
+
     # Khử viền trắng (de-fringe) cho các pixel rìa tiếp giáp nền trong suốt
     for y in range(h):
         for x in range(w):
