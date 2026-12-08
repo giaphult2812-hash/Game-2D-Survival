@@ -387,10 +387,13 @@ function drawPostLayers(ctx, move, pal, prog, ax, ay, tx, ty) {
  * Render PVFX Sprite Sheet siêu nhẹ 60fps (Zero shadowBlur + Cached Glow + Auto Size)
  */
 export function drawEnhancedPvfx(ctx, move, entry, img, t, cx, cy, tx, ty) {
-  if (t < 0.04 || t > 0.98) return;
+  const startT = (move && typeof move.pvfxStart === 'number') ? move.pvfxStart : 0.04;
+  const endT = (move && typeof move.pvfxEnd === 'number') ? move.pvfxEnd : 0.98;
+  const spanT = Math.max(0.05, endT - startT);
+  if (t < startT || t > endT) return;
   const isCustom = !!(move && move.pvfx && move.pvfx.startsWith('custom/'));
   const pal = getPalette(move);
-  const prog = Math.max(0, Math.min(0.999, (t - 0.04) / 0.94));
+  const prog = Math.max(0, Math.min(0.999, (t - startT) / spanT));
   const frameIdx = Math.floor(prog * entry.frames.length);
   const f = entry.frames[frameIdx];
 
