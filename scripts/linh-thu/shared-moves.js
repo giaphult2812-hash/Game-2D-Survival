@@ -107,7 +107,7 @@ export const CATEGORY_LABELS = {
 export const MOVES_DB = {
   tackle_seed: {
     id: 'tackle_seed', name: 'Lao Húc', type: 'THƯỜNG', damageClass: 'ATK', category: 'melee', power: 40,
-    bodyAction: 'dash_attack', vfx: 'none', pvfx: 'custom/lao_huc', pvfxAnchor: 'center', pvfxScale: 2.4, pvfxStart: 0.18, pvfxEnd: 0.94,
+    bodyAction: 'dash_attack', vfx: 'none', pvfx: 'custom/lao_huc', pvfxAnchor: 'center', pvfxScale: 2.3, pvfxStart: 0.12, pvfxEnd: 0.85, pvfxImpactT: 0.56,
     desc: 'ATK (Vật lý) • Áp sát: Lấy đà lao thẳng húc đối thủ (Lv.1).'
   },
   roar_cry: {
@@ -122,7 +122,7 @@ export const MOVES_DB = {
   },
   seed_shot: {
     id: 'seed_shot', name: 'Đạn Hạt Ngọc', type: 'THẢO', damageClass: 'SP_ATK', category: 'ranged', power: 65,
-    bodyAction: 'projectile_shoot', vfx: 'none', pvfx: 'custom/dan_hat_ngoc', pvfxAnchor: 'center', pvfxScale: 2.4, pvfxStart: 0.20, pvfxEnd: 0.94,
+    bodyAction: 'projectile_shoot', vfx: 'none', pvfx: 'custom/dan_hat_ngoc', pvfxAnchor: 'center', pvfxScale: 2.3, pvfxStart: 0.14, pvfxEnd: 0.86, pvfxImpactT: 0.58,
     desc: 'SP.ATK (Phép) • Bắn ra: Phóng liên hoàn chùm đạn hạt năng lượng từ xa (Lv.12).'
   },
   scratch_claw: {

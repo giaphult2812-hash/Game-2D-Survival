@@ -2212,7 +2212,7 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
       const raw = ((((2 * attacker.level) / 5 + 2) * move.power * (atkStat / Math.max(1, defStat))) / 32 + 3) * stab * eff * (isCrit ? 1.5 : 1.0) * burnPenalty;
       const dmg = Math.max(4, Math.round(raw));
       const isCustomFx = !!(move.pvfx && String(move.pvfx).startsWith('custom/'));
-      const impactDelayMs = isCustomFx ? 520 : 380;
+      const impactDelayMs = (move && typeof move.pvfxImpactT === 'number') ? Math.round(move.pvfxImpactT * 1428) : (isCustomFx ? 750 : 380);
 
       msg += ' Gây ' + dmg + ' sát thương!';
       if (isCrit) msg += ' 💥 CHÍ MẠNG!';

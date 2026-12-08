@@ -3,9 +3,9 @@
  * - Zero hard-cut seams via continuous 10x10 textured triangle mesh
  * - Renders a Target Dummy on stage during skill previews so Melee, Ranged, Status & Summon moves look visceral and clear!
  */
-import { BODY_ACTIONS, MOVES_DB } from './shared-moves.js?v=20261208_6';
-import { PVFX_ATLAS } from './pvfx-atlas.js?v=20261208_3';
-import { drawEnhancedPvfx, drawHitImpactFx } from './engine/pvfx-enhancer.js?v=20261208_6';
+import { BODY_ACTIONS, MOVES_DB } from './shared-moves.js?v=20261208_7';
+import { PVFX_ATLAS } from './pvfx-atlas.js?v=20261208_7';
+import { drawEnhancedPvfx, drawHitImpactFx } from './engine/pvfx-enhancer.js?v=20261208_7';
 
 const pvfxImgCache = {};
 function getPvfxImage(key) {
@@ -321,7 +321,11 @@ export class LinhThuRigPlayer {
    * Draws a cute Training Target Dummy ("Bia Tập Lĩnh Chiêu") on the left side during skill previews
    */
   drawTargetDummy(ctx, tx, ty, pose, move) {
-    const hit = pose.impact && move.vfx !== 'heal_aura';
+    const curT = this.getContinuousT();
+    const hitTiming = (move && typeof move.pvfxImpactT === 'number')
+      ? (curT >= move.pvfxImpactT && curT <= move.pvfxImpactT + 0.28)
+      : pose.impact;
+    const hit = hitTiming && move.vfx !== 'heal_aura';
     const recoilX = hit ? -16 * Math.sin(this.frame * 1.4) : 0;
     const squashY = hit ? 0.86 : 1 + Math.sin(performance.now() * 0.005) * 0.025;
     const squashX = hit ? 1.14 : 1;
