@@ -2148,46 +2148,6 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     });
   }
 
-  const MOVE_GIF_VFX = {
-    seed_shot: '/VFX_skills/dan_hat_ngoc.gif',
-    tackle_seed: '/VFX_skills/lao_huc.gif'
-  };
-
-  function playGifMoveVfx(gifUrl, isAlly, targetCanvasId = 'ltBattleCanvas') {
-    try {
-      const canvas = document.getElementById(targetCanvasId);
-      const host = canvas ? canvas.parentElement : null;
-      if (!host) return;
-      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-      const img = document.createElement('img');
-      img.src = gifUrl + '?t=' + Date.now();
-      img.style.cssText = `position:absolute;width:112px;height:112px;object-fit:contain;pointer-events:none;z-index:30;left:${isAlly ? '24%' : '68%'};top:${isAlly ? '54%' : '28%'};transform:translate(-50%,-50%) scaleX(${isAlly ? 1 : -1});transition:left 0.42s ease-out,top 0.42s ease-out,opacity 0.2s;`;
-      host.appendChild(img);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          img.style.left = isAlly ? '70%' : '24%';
-          img.style.top = isAlly ? '28%' : '54%';
-        });
-      });
-      setTimeout(() => { img.style.opacity = '0'; }, 580);
-      setTimeout(() => { if (img.parentNode) img.parentNode.removeChild(img); }, 780);
-    } catch (e) {}
-  }
-
-  document.addEventListener('click', (e) => {
-    const dv = document.getElementById('ltDexView');
-    if (!dv || dv.style.display === 'none') return;
-    const el = e.target && e.target.closest ? e.target.closest('div, button, [data-move-id]') : null;
-    if (!el || !dv.contains(el)) return;
-    const mid = el.getAttribute('data-move-id') || '';
-    const txt = el.textContent || '';
-    if (mid === 'seed_shot' || (txt.includes('Đạn Hạt Ngọc') && txt.length < 220)) {
-      playGifMoveVfx(MOVE_GIF_VFX.seed_shot, true, 'ltDexCanvas');
-    } else if (mid === 'tackle_seed' || (txt.includes('Lao Húc') && txt.length < 220)) {
-      playGifMoveVfx(MOVE_GIF_VFX.tackle_seed, true, 'ltDexCanvas');
-    }
-  }, true);
-
   function runAttack(attackerSide, move, onDone) {
     if (!battleState) return;
     const isAlly = attackerSide === 'ally';
@@ -2196,9 +2156,6 @@ var wildSpawns = window.wildSpawns || (window.wildSpawns = { home: [], forest: [
     const attackerRig = isAlly ? battleState.allyRig : battleState.enemyRig;
     const attSp = getSpecies(attacker.speciesId);
     const defSp = getSpecies(defender.speciesId);
-    if (move && MOVE_GIF_VFX[move.id]) {
-      playGifMoveVfx(MOVE_GIF_VFX[move.id], isAlly, 'ltBattleCanvas');
-    }
 
     // Status pre-check (Paralyze / Sleep)
     if (attacker.status === 'sleep') {
