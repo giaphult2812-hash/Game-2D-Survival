@@ -1,7 +1,7 @@
 /**
  * Global Skill & Body-Action Architecture (Max Level 50, Pokémon-style ATK / SP.ATK / STATUS)
  */
-import { SKILL_LIBRARY_EXTRA } from './data/skill-library.js';
+import { SKILL_LIBRARY_EXTRA } from './data/skill-library.js?v=20261209_1';
 
 export const BODY_ACTIONS = {
   dash_attack: {
@@ -199,7 +199,7 @@ export const MOVES_DB = {
   // === CHIÊU HỆ THỦY & THỔ (DÒNG #007 NGHÉ - TRÂU NƯỚC) ===
   horn_ram: {
     id: 'horn_ram', name: 'Húc Sừng', type: 'THƯỜNG', damageClass: 'ATK', category: 'melee', power: 55,
-    bodyAction: 'dash_attack', vfx: 'impact_ring', pvfx: 'impacts/punch-hit', pvfxAnchor: 'center', pvfxScale: 3,
+    bodyAction: 'dash_attack', vfx: 'none', pvfx: 'custom/horn_bash', pvfxAnchor: 'center', pvfxScale: 2.2, pvfxStart: 0.14, pvfxEnd: 0.90, pvfxImpactT: 0.56,
     desc: 'ATK (Vật lý) • Áp sát: Lao tới húc mạnh bằng cặp sừng (Lv.5).'
   },
   water_pulse: {
@@ -209,7 +209,7 @@ export const MOVES_DB = {
   },
   mud_stomp: {
     id: 'mud_stomp', name: 'Giậm Đất Lở', type: 'THỔ', damageClass: 'ATK', category: 'melee', power: 80,
-    bodyAction: 'dash_attack', vfx: 'earth_quake', pvfx: 'impacts/ground-slam', pvfxAnchor: 'ground', pvfxScale: 2.7,
+    bodyAction: 'dash_attack', vfx: 'none', pvfx: 'custom/stomp_ground', pvfxAnchor: 'center', pvfxScale: 2.2, pvfxStart: 0.12, pvfxEnd: 0.90, pvfxImpactT: 0.56,
     desc: 'ATK (Vật lý) • Áp sát: Chiêu tiến hóa Lv.16, giậm rung chuyển mặt đất!'
   },
   hydro_pump_tm: {
